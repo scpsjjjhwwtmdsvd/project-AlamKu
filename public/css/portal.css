@@ -1049,7 +1049,8 @@ body[data-role="admin"] {
     flex-wrap: wrap;
 }
 
-.inline-status-form select {
+.inline-status-form select,
+.inline-date-input {
     min-width: 150px;
     padding: 8px 10px;
     border: 1px solid var(--line);
@@ -1057,6 +1058,10 @@ body[data-role="admin"] {
     background: #fff;
     font: inherit;
     font-size: 11px;
+}
+
+.inline-date-input {
+    min-width: 138px;
 }
 
 .report-side {

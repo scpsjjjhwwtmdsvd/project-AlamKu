@@ -393,6 +393,14 @@
     });
 
     form.addEventListener('input', (event) => {
+        if (event.target === phoneInput) {
+            const cleaned = phoneInput.value.replace(/[^0-9]/g, '').replace(/^[^0]+/, '');
+
+            if (phoneInput.value !== cleaned) {
+                phoneInput.value = cleaned;
+            }
+        }
+
         if (event.target instanceof Element && event.target.matches('[data-pay-field]')) {
             syncPreview();
         }

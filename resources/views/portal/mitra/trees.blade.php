@@ -47,6 +47,10 @@
                     </thead>
                     <tbody>
                         @foreach ($trees as $tree)
+                            @php
+                                $lat = $tree->latitude ?? $tree->proyek?->lokasiHutan?->latitude;
+                                $lng = $tree->longitude ?? $tree->proyek?->lokasiHutan?->longitude;
+                            @endphp
                             <tr>
                                 <td data-label="Kode"><span class="tree-code">{{ $tree->kode_pohon }}</span></td>
                                 <td data-label="Proyek">
@@ -56,10 +60,19 @@
                                 <td data-label="Status">
                                     <span class="status-badge status-{{ $tree->status_kesehatan }}">{{ \Illuminate\Support\Str::headline($tree->status_kesehatan) }}</span>
                                 </td>
-                                <td data-label="Tanggal Tanam">{{ $tree->tanggal_tanam?->format('d M Y') ?? '-' }}</td>
-                                <td data-label="Koordinat">{{ $tree->latitude && $tree->longitude ? $tree->latitude.', '.$tree->longitude : '-' }}</td>
+                                <td data-label="Tanggal Tanam">
+                                    <input
+                                        class="inline-date-input"
+                                        type="date"
+                                        name="tanggal_tanam"
+                                        value="{{ $tree->tanggal_tanam?->format('Y-m-d') }}"
+                                        form="tree-form-{{ $tree->id }}"
+                                        aria-label="Tanggal tanam {{ $tree->kode_pohon }}"
+                                    >
+                                </td>
+                                <td data-label="Koordinat">{{ $lat && $lng ? $lat.', '.$lng : '-' }}</td>
                                 <td data-label="Perbarui Status">
-                                    <form class="inline-status-form" method="POST" action="{{ route('mitra.trees.status', $tree) }}">
+                                    <form id="tree-form-{{ $tree->id }}" class="inline-status-form" method="POST" action="{{ route('mitra.trees.status', $tree) }}">
                                         @csrf
                                         @method('PUT')
                                         <select name="status_kesehatan" aria-label="Status kesehatan {{ $tree->kode_pohon }}">

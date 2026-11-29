@@ -251,15 +251,22 @@ class MitraController extends Controller
 
         $data = $request->validate([
             'status_kesehatan' => ['required', Rule::in(['belum_ditanam', 'tumbuh_baik', 'perlu_penyulaman', 'mati'])],
+            'tanggal_tanam' => ['nullable', 'date'],
         ], [], [
             'status_kesehatan' => 'status kesehatan pohon',
+            'tanggal_tanam' => 'tanggal tanam',
         ]);
 
         $pohon->status_kesehatan = $data['status_kesehatan'];
+
+        if ($request->has('tanggal_tanam')) {
+            $pohon->tanggal_tanam = $data['tanggal_tanam'] ?? null;
+        }
+
         $pohon->timestamps = false;
         $pohon->save();
 
-        return back()->with('success', 'Status pohon '.$pohon->kode_pohon.' diperbarui.');
+        return back()->with('success', 'Data pohon '.$pohon->kode_pohon.' diperbarui.');
     }
 
     public function trees(Request $request): View
@@ -270,7 +277,7 @@ class MitraController extends Controller
             : [];
 
         $trees = Pohon::query()
-            ->with(['proyek', 'jenisPohon'])
+            ->with(['proyek.lokasiHutan', 'jenisPohon'])
             ->whereIn('proyek_id', $projectIds)
             ->latest('id')
             ->paginate(12);
@@ -451,7 +458,7 @@ class MitraController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('pengguna', 'email')->ignore($user->id)],
-            'phone' => ['nullable', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:20', 'regex:/^0[0-9]+$/'],
             'nama_kelompok' => ['required', 'string', 'max:255'],
             'provinsi' => ['required', 'string', 'max:255'],
             'kabupaten' => ['required', 'string', 'max:255'],
@@ -460,7 +467,10 @@ class MitraController extends Controller
             'foto_profil' => ['nullable', 'image', 'max:4096'],
             'deskripsi' => ['nullable', 'string'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
-        ], [], [
+        ], [
+            'phone.regex' => 'Nomor telepon harus diawali angka 0 dan hanya boleh berisi angka.',
+            'phone.max' => 'Nomor telepon maksimal 20 digit.',
+        ], [
             'name' => 'nama lengkap',
             'email' => 'alamat email',
             'phone' => 'nomor telepon',
