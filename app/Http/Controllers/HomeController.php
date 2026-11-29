@@ -13,7 +13,7 @@ class HomeController extends Controller
     public function index(): View
     {
         $stats = [
-            ['value' => Proyek::count(), 'label' => 'Program konservasi'],
+            ['value' => Proyek::query()->whereIn('status', ['aktif', 'penuh'])->count(), 'label' => 'Program konservasi'],
             ['value' => Pohon::count(), 'label' => 'Pohon terdaftar'],
             ['value' => PesananAdopsi::count(), 'label' => 'Adopsi pohon'],
             ['value' => LaporanLapangan::count(), 'label' => 'Laporan lapangan'],
@@ -34,8 +34,8 @@ class HomeController extends Controller
             ->latest('id')
             ->get();
 
-        $totalKuota = (int) Proyek::query()->sum('kuota_bibit');
-        $totalAdopsi = (int) Proyek::query()->sum('bibit_dipesan');
+        $totalKuota = (int) Proyek::query()->whereIn('status', ['aktif', 'penuh'])->sum('kuota_bibit');
+        $totalAdopsi = (int) Proyek::query()->whereIn('status', ['aktif', 'penuh'])->sum('bibit_dipesan');
         $activeProjects = Proyek::query()->where('status', 'aktif')->count();
 
         return view('home', compact('stats', 'projects', 'karhutlaProjects', 'totalKuota', 'totalAdopsi', 'activeProjects'));

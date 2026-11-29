@@ -89,6 +89,7 @@ class ProyekController extends CrudController
                 'name' => 'kode_prefix',
                 'label' => 'Kode Prefix Pohon',
                 'type' => 'text',
+                'unique' => true,
                 'placeholder' => 'Contoh: CKL-MHN',
                 'help' => 'Dipakai untuk kode pohon otomatis, misalnya CKL-MHN-001.',
                 'rules' => ['nullable', 'string', 'max:20', 'regex:/^[A-Z0-9-]+$/'],

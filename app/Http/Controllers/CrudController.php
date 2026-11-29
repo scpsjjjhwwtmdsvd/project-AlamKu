@@ -104,7 +104,7 @@ abstract class CrudController extends Controller
 
         $validated = $request->validate(
             $this->rules($fields),
-            [],
+            $this->validationMessages(),
             $this->validationAttributes($fields)
         );
 
@@ -157,7 +157,7 @@ abstract class CrudController extends Controller
 
         $validated = $request->validate(
             $this->rules($fields, $item),
-            [],
+            $this->validationMessages(),
             $this->validationAttributes($fields)
         );
 
@@ -244,6 +244,16 @@ abstract class CrudController extends Controller
         }
 
         return $rules;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function validationMessages(): array
+    {
+        return [
+            'unique' => ':Attribute sudah digunakan oleh data lain.',
+        ];
     }
 
     /**

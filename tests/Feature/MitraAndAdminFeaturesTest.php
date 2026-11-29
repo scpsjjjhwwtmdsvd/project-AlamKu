@@ -265,4 +265,77 @@ class MitraAndAdminFeaturesTest extends TestCase
         $this->assertStringStartsWith('uploads/foto-geotag/', $path);
         $this->assertFileExists(public_path($path));
     }
+
+    public function test_draft_project_is_not_reachable_from_the_public_program_page(): void
+    {
+        $project = Proyek::query()->firstOrFail();
+        $project->forceFill(['status' => 'draf'])->save();
+
+        $this->get(route('program.show', $project))->assertNotFound();
+    }
+
+    public function test_admin_cannot_save_a_duplicate_project_prefix(): void
+    {
+        $admin = $this->user('admin@alamku.test');
+        $project = Proyek::query()->firstOrFail();
+        $otherPrefix = Proyek::query()
+            ->whereKeyNot($project->id)
+            ->whereNotNull('kode_prefix')
+            ->value('kode_prefix');
+
+        $this->actingAs($admin)
+            ->put(route('proyek.update', $project), [
+                'lokasi_hutan_id' => $project->lokasi_hutan_id,
+                'kelompok_tani_id' => $project->kelompok_tani_id,
+                'jenis_pohon_id' => $project->jenis_pohon_id,
+                'judul' => $project->judul,
+                'kode_prefix' => $otherPrefix,
+                'deskripsi' => $project->deskripsi,
+                'target_ekologi' => $project->target_ekologi,
+                'biaya_per_bibit' => $project->biaya_per_bibit,
+                'kuota_bibit' => $project->kuota_bibit,
+                'bibit_dipesan' => $project->bibit_dipesan,
+                'tanggal_mulai_tanam' => $project->tanggal_mulai_tanam?->format('Y-m-d'),
+                'tanggal_selesai_tanam' => $project->tanggal_selesai_tanam?->format('Y-m-d'),
+                'status' => $project->status,
+            ])
+            ->assertSessionHasErrors([
+                'kode_prefix' => 'Kode Prefix Pohon sudah digunakan oleh data lain.',
+            ]);
+
+        $this->assertSame($project->kode_prefix, $project->fresh()->kode_prefix);
+    }
+
+    public function test_mitra_cannot_report_a_tree_from_another_project(): void
+    {
+        $mitra = $this->user('mitra@alamku.test');
+        $kelompok = $mitra->kelompokTani;
+        $projects = Proyek::query()->where('kelompok_tani_id', $kelompok->id)->get();
+
+        $this->assertGreaterThanOrEqual(2, $projects->count());
+
+        $projectA = $projects[0];
+        $projectB = $projects[1];
+
+        if ($projectA->id === $projectB->id) {
+            $this->fail('Butuh dua proyek berbeda untuk menguji konsistensi pohon.');
+        }
+
+        $treeFromB = Pohon::query()->where('proyek_id', $projectB->id)->firstOrFail();
+
+        $response = $this->actingAs($mitra)->post(route('mitra.reports.store'), [
+            'proyek_id' => $projectA->id,
+            'pohon_id' => $treeFromB->id,
+            'judul' => 'Laporan Salah Proyek',
+            'deskripsi' => 'Pohon berasal dari proyek lain.',
+            'kondisi' => 'sehat',
+            'tanggal_laporan' => now()->toDateString(),
+        ]);
+
+        $response->assertSessionHasErrors('pohon_id');
+        $this->assertSame(
+            0,
+            LaporanLapangan::query()->where('judul', 'Laporan Salah Proyek')->count()
+        );
+    }
 }

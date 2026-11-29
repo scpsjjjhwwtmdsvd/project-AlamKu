@@ -41,6 +41,10 @@ class ProgramController extends Controller
 
     public function show(Request $request, Proyek $proyek): View
     {
+        // Proyek draf/nonaktif belum boleh tampil di halaman publik, meskipun
+        // URL-nya ditebak dari luar.
+        abort_unless(in_array($proyek->status, ['aktif', 'penuh'], true), 404);
+
         $proyek->load(['lokasiHutan', 'kelompokTani', 'jenisPohon']);
 
         $remaining = max(0, (int) $proyek->kuota_bibit - (int) $proyek->bibit_dipesan);

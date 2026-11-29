@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class MitraController extends Controller
@@ -534,6 +535,8 @@ class MitraController extends Controller
             'tanggal_laporan' => 'tanggal laporan',
         ]);
 
+        $this->ensureTreeBelongsToProject($data);
+
         $laporan->update($data);
 
         return redirect()
@@ -580,6 +583,8 @@ class MitraController extends Controller
             'tanggal_laporan' => 'tanggal laporan',
         ]);
 
+        $this->ensureTreeBelongsToProject($data);
+
         $data['pengguna_id'] = $request->user()->id;
         $data['status'] = 'draft';
 
@@ -588,6 +593,30 @@ class MitraController extends Controller
         return redirect()
             ->route('mitra.reports')
             ->with('success', 'Laporan lapangan berhasil dikirim ke admin AlamKu dan menunggu verifikasi.');
+    }
+
+    /**
+     * Pohon yang dilaporkan harus berasal dari proyek yang dipilih, agar
+     * laporan tidak menampilkan pohon dari proyek lain.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function ensureTreeBelongsToProject(array $data): void
+    {
+        if (empty($data['pohon_id'])) {
+            return;
+        }
+
+        $matches = Pohon::query()
+            ->whereKey($data['pohon_id'])
+            ->where('proyek_id', $data['proyek_id'])
+            ->exists();
+
+        if (! $matches) {
+            throw ValidationException::withMessages([
+                'pohon_id' => 'Pohon yang dipilih tidak berasal dari proyek ini.',
+            ]);
+        }
     }
 
     public function profile(Request $request): View
@@ -616,6 +645,7 @@ class MitraController extends Controller
             'deskripsi' => ['nullable', 'string'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ], [
+            'email.unique' => 'Email ini sudah dipakai akun lain.',
             'phone.regex' => 'Nomor telepon hanya boleh berisi angka.',
             'phone.max' => 'Nomor telepon maksimal 20 digit.',
         ], [
