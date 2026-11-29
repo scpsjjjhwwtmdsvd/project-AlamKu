@@ -252,15 +252,27 @@ class MitraController extends Controller
         $data = $request->validate([
             'status_kesehatan' => ['required', Rule::in(['belum_ditanam', 'tumbuh_baik', 'perlu_penyulaman', 'mati'])],
             'tanggal_tanam' => ['nullable', 'date'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
         ], [], [
             'status_kesehatan' => 'status kesehatan pohon',
             'tanggal_tanam' => 'tanggal tanam',
+            'latitude' => 'latitude pohon',
+            'longitude' => 'longitude pohon',
         ]);
 
         $pohon->status_kesehatan = $data['status_kesehatan'];
 
         if ($request->has('tanggal_tanam')) {
             $pohon->tanggal_tanam = $data['tanggal_tanam'] ?? null;
+        }
+
+        if ($request->has('latitude')) {
+            $pohon->latitude = $data['latitude'] ?? null;
+        }
+
+        if ($request->has('longitude')) {
+            $pohon->longitude = $data['longitude'] ?? null;
         }
 
         $pohon->timestamps = false;

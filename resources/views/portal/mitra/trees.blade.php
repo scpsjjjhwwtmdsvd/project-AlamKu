@@ -20,10 +20,14 @@
         <p>
             <strong>Penyulaman</strong> adalah menanam ulang bibit yang mati atau rusak
             agar jumlah pohon sesuai target. Status <em>Perlu Penyulaman</em> berarti
-            lubang tanam harus diisi bibit baru. Perbarui status pohon langsung pada
-            kolom Status di tabel di bawah.
+            lubang tanam harus diisi bibit baru. Perbarui status, tanggal tanam, dan
+            koordinat pohon langsung pada tabel di bawah.
         </p>
     </div>
+
+    @if ($errors->any())
+        <div class="alert error" style="margin-bottom:18px">{{ $errors->first() }}</div>
+    @endif
 
     <div class="data-card">
         @if ($trees->isEmpty())
@@ -39,17 +43,20 @@
                             <th>Kode</th>
                             <th>Proyek</th>
                             <th>Jenis</th>
+                            <th>Lokasi &amp; Koordinat Hutan</th>
                             <th>Status</th>
                             <th>Tanggal Tanam</th>
-                            <th>Koordinat</th>
-                            <th>Perbarui Status</th>
+                            <th>Koordinat Pohon</th>
+                            <th>Perbarui</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach ($trees as $tree)
                             @php
-                                $lat = $tree->latitude ?? $tree->proyek?->lokasiHutan?->latitude;
-                                $lng = $tree->longitude ?? $tree->proyek?->lokasiHutan?->longitude;
+                                $lokasi = $tree->proyek?->lokasiHutan;
+                                $forestCoord = $lokasi?->latitude && $lokasi?->longitude
+                                    ? $lokasi->latitude.', '.$lokasi->longitude
+                                    : null;
                             @endphp
                             <tr>
                                 <td data-label="Kode"><span class="tree-code">{{ $tree->kode_pohon }}</span></td>
@@ -57,6 +64,12 @@
                                     <a href="{{ route('mitra.projects.show', $tree->proyek) }}">{{ $tree->proyek?->judul ?? '-' }}</a>
                                 </td>
                                 <td data-label="Jenis">{{ $tree->jenisPohon?->nama_lokal ?? '-' }}</td>
+                                <td data-label="Lokasi & Koordinat Hutan">
+                                    <div class="tree-location-cell">
+                                        <strong>{{ $lokasi?->nama_area_konservasi ?? '-' }}</strong>
+                                        <small>{{ $forestCoord ?? 'Koordinat hutan belum diisi' }}</small>
+                                    </div>
+                                </td>
                                 <td data-label="Status">
                                     <span class="status-badge status-{{ $tree->status_kesehatan }}">{{ \Illuminate\Support\Str::headline($tree->status_kesehatan) }}</span>
                                 </td>
@@ -70,8 +83,35 @@
                                         aria-label="Tanggal tanam {{ $tree->kode_pohon }}"
                                     >
                                 </td>
-                                <td data-label="Koordinat">{{ $lat && $lng ? $lat.', '.$lng : '-' }}</td>
-                                <td data-label="Perbarui Status">
+                                <td data-label="Koordinat Pohon">
+                                    <div class="inline-coord-group">
+                                        <input
+                                            class="inline-coord-input"
+                                            type="number"
+                                            step="0.0000001"
+                                            min="-90"
+                                            max="90"
+                                            name="latitude"
+                                            value="{{ $tree->latitude }}"
+                                            placeholder="Latitude"
+                                            form="tree-form-{{ $tree->id }}"
+                                            aria-label="Latitude pohon {{ $tree->kode_pohon }}"
+                                        >
+                                        <input
+                                            class="inline-coord-input"
+                                            type="number"
+                                            step="0.0000001"
+                                            min="-180"
+                                            max="180"
+                                            name="longitude"
+                                            value="{{ $tree->longitude }}"
+                                            placeholder="Longitude"
+                                            form="tree-form-{{ $tree->id }}"
+                                            aria-label="Longitude pohon {{ $tree->kode_pohon }}"
+                                        >
+                                    </div>
+                                </td>
+                                <td data-label="Perbarui">
                                     <form id="tree-form-{{ $tree->id }}" class="inline-status-form" method="POST" action="{{ route('mitra.trees.status', $tree) }}">
                                         @csrf
                                         @method('PUT')
