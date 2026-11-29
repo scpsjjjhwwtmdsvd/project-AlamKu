@@ -1058,7 +1058,9 @@ body[data-role="admin"] {
     flex-wrap: wrap;
 }
 
-.inline-status-form select {
+.inline-status-form select,
+.inline-date-input,
+.inline-coord-input {
     min-width: 150px;
     padding: 8px 10px;
     border: 1px solid var(--line);
@@ -1066,6 +1068,48 @@ body[data-role="admin"] {
     background: #fff;
     font: inherit;
     font-size: 11px;
+}
+
+.inline-date-input {
+    min-width: 138px;
+}
+
+.inline-coord-group {
+    display: grid;
+    gap: 6px;
+}
+
+.inline-coord-group[hidden],
+.tree-coord-empty[hidden] {
+    display: none;
+}
+
+.tree-coord-empty {
+    color: var(--muted);
+    font-size: 11px;
+    font-style: italic;
+}
+
+.inline-coord-input {
+    min-width: 118px;
+    width: 126px;
+    padding: 6px 8px;
+}
+
+.tree-location-cell {
+    display: grid;
+    gap: 2px;
+}
+
+.tree-location-cell strong {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.tree-location-cell small {
+    color: var(--muted);
+    font-size: 10.5px;
+    white-space: nowrap;
 }
 
 .report-side {

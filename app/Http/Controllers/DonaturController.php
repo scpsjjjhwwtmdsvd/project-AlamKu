@@ -36,7 +36,7 @@ class DonaturController extends Controller
             ->get();
 
         $trees = Pohon::query()
-            ->with(['proyek', 'jenisPohon'])
+            ->with(['proyek.lokasiHutan', 'jenisPohon'])
             ->where('donatur_id', $user->id)
             ->latest('id')
             ->take(4)
@@ -87,7 +87,7 @@ class DonaturController extends Controller
             ->findOrFail($id);
 
         $trees = Pohon::query()
-            ->with('jenisPohon')
+            ->with(['proyek.lokasiHutan', 'jenisPohon'])
             ->where('pesanan_id', $order->id)
             ->orderBy('kode_pohon')
             ->get();
@@ -266,11 +266,11 @@ class DonaturController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('pengguna', 'email')->ignore($user->id)],
-            'phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9]+$/'],
+            'phone' => ['nullable', 'string', 'max:20', 'regex:/^0[0-9]+$/'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ], [
             'email.unique' => 'Email ini sudah dipakai akun lain.',
-            'phone.regex' => 'Nomor telepon hanya boleh berisi angka.',
+            'phone.regex' => 'Nomor telepon harus diawali angka 0 dan hanya boleh berisi angka.',
             'phone.max' => 'Nomor telepon maksimal 20 digit.',
         ], [
             'name' => 'nama lengkap',

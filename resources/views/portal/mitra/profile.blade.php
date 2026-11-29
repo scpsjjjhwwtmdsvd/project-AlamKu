@@ -52,7 +52,7 @@
 
                     <div class="form-group">
                         <label for="phone">Nomor Telepon</label>
-                        <input id="phone" type="tel" name="phone" value="{{ old('phone', $user->phone) }}" autocomplete="tel" inputmode="numeric" pattern="[0-9]*" maxlength="20">
+                        <input id="phone" type="tel" name="phone" value="{{ old('phone', $user->phone) }}" autocomplete="tel" inputmode="numeric" pattern="0[0-9]*" maxlength="20" placeholder="Contoh: 081234567890" title="Nomor telepon harus diawali angka 0 dan hanya boleh berisi angka.">
                         @error('phone')
                             <div class="error">{{ $message }}</div>
                         @enderror
@@ -173,13 +173,25 @@
             const phone = document.getElementById('phone');
 
             if (phone) {
-                phone.addEventListener('input', () => {
-                    const digitsOnly = phone.value.replace(/[^0-9]/g, '');
+                const syncPhoneValidity = () => {
+                    phone.setCustomValidity(
+                        phone.value !== '' && !phone.value.startsWith('0')
+                            ? 'Nomor telepon harus diawali angka 0.'
+                            : ''
+                    );
+                };
 
-                    if (phone.value !== digitsOnly) {
-                        phone.value = digitsOnly;
+                phone.addEventListener('input', () => {
+                    const cleaned = phone.value.replace(/[^0-9]/g, '').replace(/^[^0]+/, '');
+
+                    if (phone.value !== cleaned) {
+                        phone.value = cleaned;
                     }
+
+                    syncPhoneValidity();
                 });
+
+                syncPhoneValidity();
             }
         })();
     </script>

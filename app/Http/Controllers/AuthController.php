@@ -65,7 +65,7 @@ class AuthController extends Controller
         $rules = [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('pengguna', 'email')],
-            'phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9]+$/'],
+            'phone' => ['nullable', 'string', 'max:20', 'regex:/^0[0-9]+$/'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'role' => ['required', Rule::in(['donatur', 'mitra'])],
         ];
@@ -84,7 +84,7 @@ class AuthController extends Controller
         $data = $request->validate($rules, [
             'email.unique' => 'Email ini sudah terdaftar. Silakan masuk atau gunakan email lain.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
-            'phone.regex' => 'Nomor telepon hanya boleh berisi angka.',
+            'phone.regex' => 'Nomor telepon harus diawali angka 0 dan hanya boleh berisi angka.',
             'phone.max' => 'Nomor telepon maksimal 20 digit.',
         ], [
             'name' => 'nama lengkap',
