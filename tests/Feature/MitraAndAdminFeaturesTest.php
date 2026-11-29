@@ -266,6 +266,34 @@ class MitraAndAdminFeaturesTest extends TestCase
         $this->assertFileExists(public_path($path));
     }
 
+    public function test_mitra_can_update_profile_and_upload_a_photo(): void
+    {
+        $mitra = $this->user('mitra@alamku.test');
+        $kelompok = $mitra->kelompokTani;
+
+        $response = $this->actingAs($mitra)->put(route('mitra.profile.update'), [
+            'name' => 'Mitra Diperbarui',
+            'email' => $mitra->email,
+            'phone' => '081234567890',
+            'nama_kelompok' => $kelompok->nama_kelompok,
+            'provinsi' => $kelompok->provinsi,
+            'kabupaten' => $kelompok->kabupaten,
+            'desa' => $kelompok->desa,
+            'nomor_legalitas' => $kelompok->nomor_legalitas,
+            'deskripsi' => 'Profil mitra setelah pembaruan.',
+            'foto_profil' => $this->png(),
+        ]);
+
+        $response->assertRedirect()->assertSessionHasNoErrors();
+
+        $path = $kelompok->fresh()->foto_profil;
+
+        $this->assertNotNull($path);
+        $this->assertStringStartsWith('uploads/mitra/', $path);
+        $this->assertFileExists(public_path($path));
+        $this->assertSame('Mitra Diperbarui', $mitra->fresh()->name);
+    }
+
     public function test_draft_project_is_not_reachable_from_the_public_program_page(): void
     {
         $project = Proyek::query()->firstOrFail();
