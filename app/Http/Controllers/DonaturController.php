@@ -36,7 +36,7 @@ class DonaturController extends Controller
             ->get();
 
         $trees = Pohon::query()
-            ->with(['proyek', 'jenisPohon'])
+            ->with(['proyek.lokasiHutan', 'jenisPohon'])
             ->where('donatur_id', $user->id)
             ->latest('id')
             ->take(4)
@@ -87,7 +87,7 @@ class DonaturController extends Controller
             ->findOrFail($id);
 
         $trees = Pohon::query()
-            ->with('jenisPohon')
+            ->with(['proyek.lokasiHutan', 'jenisPohon'])
             ->where('pesanan_id', $order->id)
             ->orderBy('kode_pohon')
             ->get();

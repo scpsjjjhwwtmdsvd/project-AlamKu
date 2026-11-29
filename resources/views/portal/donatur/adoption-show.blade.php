@@ -180,6 +180,11 @@
                 @else
                     <div class="tree-grid">
                         @foreach ($trees as $tree)
+                            @php
+                                $lokasi = $tree->proyek?->lokasiHutan ?? $project?->lokasiHutan;
+                                $lat = $tree->latitude ?? $lokasi?->latitude;
+                                $lng = $tree->longitude ?? $lokasi?->longitude;
+                            @endphp
                             <article class="tree-card">
                                 <div class="tree-card-head">
                                     <span class="tree-code">{{ $tree->kode_pohon }}</span>
@@ -188,7 +193,17 @@
                                 <h3>{{ $tree->jenisPohon?->nama_lokal ?? 'Jenis pohon' }}</h3>
                                 <dl class="tree-facts">
                                     <div><dt>Tanggal tanam</dt><dd>{{ $tree->tanggal_tanam?->format('d M Y') ?? '-' }}</dd></div>
-                                    <div><dt>Koordinat</dt><dd>{{ $tree->latitude && $tree->longitude ? $tree->latitude.', '.$tree->longitude : '-' }}</dd></div>
+                                    <div><dt>Lokasi hutan</dt><dd>{{ $lokasi?->nama_area_konservasi ?? '-' }}</dd></div>
+                                    <div>
+                                        <dt>Koordinat</dt>
+                                        <dd>
+                                            @if ($lat && $lng)
+                                                <a href="https://www.google.com/maps?q={{ $lat }},{{ $lng }}" target="_blank" rel="noopener">{{ $lat }}, {{ $lng }}</a>
+                                            @else
+                                                -
+                                            @endif
+                                        </dd>
+                                    </div>
                                 </dl>
                             </article>
                         @endforeach
