@@ -82,6 +82,8 @@ class AuthController extends Controller
         }
 
         $data = $request->validate($rules, [
+            'email.unique' => 'Email ini sudah terdaftar. Silakan masuk atau gunakan email lain.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
             'phone.regex' => 'Nomor telepon harus diawali angka 0 dan hanya boleh berisi angka.',
             'phone.max' => 'Nomor telepon maksimal 20 digit.',
         ], [

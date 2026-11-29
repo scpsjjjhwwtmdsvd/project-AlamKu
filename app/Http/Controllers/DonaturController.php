@@ -149,17 +149,27 @@ class DonaturController extends Controller
             default => 'QRIS Simulasi AlamKu',
         };
 
-        $remaining = max(0, (int) $proyek->kuota_bibit - (int) $proyek->bibit_dipesan);
-
-        if ($proyek->status !== 'aktif' || $remaining < $package['trees']) {
-            throw ValidationException::withMessages([
-                'paket' => $remaining < 1
-                    ? 'Program ini sedang tidak menerima adopsi baru.'
-                    : 'Sisa kuota program ini hanya '.number_format($remaining, 0, ',', '.').' bibit. Pilih paket yang lebih kecil.',
-            ]);
-        }
-
         $order = DB::transaction(function () use ($request, $proyek, $package, $method, $methodLabel, $provider, $source): PesananAdopsi {
+            // Kunci baris proyek agar dua donatur yang membayar bersamaan tidak
+            // dapat melampaui kuota bibit.
+            $lockedProyek = Proyek::query()->lockForUpdate()->find($proyek->id);
+
+            if ($lockedProyek === null) {
+                throw ValidationException::withMessages([
+                    'paket' => 'Program ini tidak lagi tersedia.',
+                ]);
+            }
+
+            $remaining = max(0, (int) $lockedProyek->kuota_bibit - (int) $lockedProyek->bibit_dipesan);
+
+            if ($lockedProyek->status !== 'aktif' || $remaining < $package['trees']) {
+                throw ValidationException::withMessages([
+                    'paket' => $remaining < 1
+                        ? 'Program ini sedang tidak menerima adopsi baru.'
+                        : 'Sisa kuota program ini hanya '.number_format($remaining, 0, ',', '.').' bibit. Pilih paket yang lebih kecil.',
+                ]);
+            }
+
             do {
                 $kodePesanan = 'ADP-'.now()->format('Ymd').'-'.Str::upper(Str::random(6));
             } while (PesananAdopsi::query()->where('kode_pesanan', $kodePesanan)->exists());
@@ -194,12 +204,12 @@ class DonaturController extends Controller
                 ],
             ]);
 
-            $proyek->increment('bibit_dipesan', $package['trees']);
-            $proyek->refresh();
+            $lockedProyek->increment('bibit_dipesan', $package['trees']);
+            $lockedProyek->refresh();
 
-            if ((int) $proyek->bibit_dipesan >= (int) $proyek->kuota_bibit) {
-                $proyek->status = 'penuh';
-                $proyek->save();
+            if ((int) $lockedProyek->bibit_dipesan >= (int) $lockedProyek->kuota_bibit) {
+                $lockedProyek->status = 'penuh';
+                $lockedProyek->save();
             }
 
             Pohon::issueForOrder($order);
@@ -259,6 +269,7 @@ class DonaturController extends Controller
             'phone' => ['nullable', 'string', 'max:20', 'regex:/^0[0-9]+$/'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ], [
+            'email.unique' => 'Email ini sudah dipakai akun lain.',
             'phone.regex' => 'Nomor telepon harus diawali angka 0 dan hanya boleh berisi angka.',
             'phone.max' => 'Nomor telepon maksimal 20 digit.',
         ], [

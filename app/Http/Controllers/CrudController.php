@@ -104,10 +104,11 @@ abstract class CrudController extends Controller
 
         $validated = $request->validate(
             $this->rules($fields),
-            [],
+            $this->validationMessages(),
             $this->validationAttributes($fields)
         );
 
+        $validated = $this->afterValidate($validated, null);
         $validated = $this->prepareFileFields($request, $validated, $fields);
 
         $class = $this->modelClass();
@@ -157,10 +158,11 @@ abstract class CrudController extends Controller
 
         $validated = $request->validate(
             $this->rules($fields, $item),
-            [],
+            $this->validationMessages(),
             $this->validationAttributes($fields)
         );
 
+        $validated = $this->afterValidate($validated, $item);
         $validated = $this->prepareFileFields($request, $validated, $fields, $item);
 
         $this->fillModel($item, $validated, $fields);
@@ -247,6 +249,16 @@ abstract class CrudController extends Controller
     }
 
     /**
+     * @return array<string, string>
+     */
+    protected function validationMessages(): array
+    {
+        return [
+            'unique' => ':Attribute sudah digunakan oleh data lain.',
+        ];
+    }
+
+    /**
      * @param  array<int, array<string, mixed>>  $fields
      * @return array<string, string>
      */
@@ -299,6 +311,17 @@ abstract class CrudController extends Controller
 
             $item->setAttribute($name, $value);
         }
+    }
+
+    /**
+     * Hook untuk memvalidasi keterkaitan antar-field setelah aturan dasar lolos.
+     *
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    protected function afterValidate(array $validated, ?Model $item): array
+    {
+        return $validated;
     }
 
     /**

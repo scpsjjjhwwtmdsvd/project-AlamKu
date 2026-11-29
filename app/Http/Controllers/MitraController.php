@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\AlokasiDana;
+use App\Models\JenisPohon;
 use App\Models\KelompokTani;
 use App\Models\LaporanLapangan;
+use App\Models\LokasiHutan;
 use App\Models\PesananAdopsi;
 use App\Models\Pohon;
 use App\Models\Proyek;
@@ -16,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class MitraController extends Controller
@@ -128,6 +131,147 @@ class MitraController extends Controller
         return view('portal.mitra.projects', compact('kelompok', 'projects'));
     }
 
+    public function createProject(Request $request): View|RedirectResponse
+    {
+        $kelompok = $request->user()->kelompokTani;
+
+        if (! $kelompok) {
+            return redirect()
+                ->route('mitra.profile')
+                ->with('error', 'Lengkapi profil kelompok tani terlebih dahulu sebelum membuat proyek.');
+        }
+
+        $locations = LokasiHutan::query()
+            ->where('kelompok_tani_id', $kelompok->id)
+            ->orderBy('nama_area_konservasi')
+            ->get();
+
+        $species = JenisPohon::query()
+            ->orderBy('nama_lokal')
+            ->get();
+
+        return view('portal.mitra.project-create', compact('kelompok', 'locations', 'species'));
+    }
+
+    public function storeProject(Request $request): RedirectResponse
+    {
+        $kelompok = $request->user()->kelompokTani;
+
+        if (! $kelompok) {
+            return redirect()
+                ->route('mitra.profile')
+                ->with('error', 'Lengkapi profil kelompok tani terlebih dahulu sebelum membuat proyek.');
+        }
+
+        if ($request->filled('kode_prefix')) {
+            $request->merge([
+                'kode_prefix' => Str::upper(trim((string) $request->input('kode_prefix'))),
+            ]);
+        }
+
+        $hasLocations = LokasiHutan::query()
+            ->where('kelompok_tani_id', $kelompok->id)
+            ->exists();
+
+        // Mitra yang belum punya lokasi hutan tetap bisa membuat proyek dengan
+        // mengisi data lokasi baru langsung di form yang sama.
+        $useNewLocation = $request->boolean('new_location') || ! $hasLocations;
+
+        $rules = [
+            'judul' => ['required', 'string', 'max:255'],
+            'jenis_pohon_id' => ['required', 'integer', 'exists:jenis_pohon,id'],
+            'kode_prefix' => ['nullable', 'string', 'max:20', 'regex:/^[A-Z0-9-]+$/', Rule::unique('proyek', 'kode_prefix')],
+            'deskripsi' => ['required', 'string'],
+            'target_ekologi' => ['required', 'string'],
+            'biaya_per_bibit' => ['required', 'integer', 'min:0'],
+            'kuota_bibit' => ['required', 'integer', 'min:1'],
+            'tanggal_mulai_tanam' => ['required', 'date'],
+            'tanggal_selesai_tanam' => ['required', 'date', 'after_or_equal:tanggal_mulai_tanam'],
+        ];
+
+        if ($useNewLocation) {
+            $rules += [
+                'nama_area_konservasi' => ['required', 'string', 'max:255'],
+                'provinsi' => ['required', 'string', 'max:255'],
+                'kabupaten' => ['required', 'string', 'max:255'],
+                'latitude' => ['required', 'numeric', 'between:-90,90'],
+                'longitude' => ['required', 'numeric', 'between:-180,180'],
+                'luas_hektar' => ['nullable', 'numeric', 'min:0'],
+                'deskripsi_lokasi' => ['nullable', 'string'],
+            ];
+        } else {
+            $rules['lokasi_hutan_id'] = [
+                'required',
+                'integer',
+                Rule::exists('lokasi_hutan', 'id')->where('kelompok_tani_id', $kelompok->id),
+            ];
+        }
+
+        $data = $request->validate($rules, [
+            'lokasi_hutan_id.exists' => 'Lokasi hutan harus milik kelompok tani Anda.',
+            'kode_prefix.regex' => 'Kode prefix hanya boleh berisi huruf kapital, angka, dan strip.',
+            'kode_prefix.unique' => 'Kode prefix sudah dipakai proyek lain.',
+            'tanggal_selesai_tanam.after_or_equal' => 'Tanggal selesai tanam tidak boleh sebelum tanggal mulai tanam.',
+            'latitude.between' => 'Latitude harus di antara -90 dan 90.',
+            'longitude.between' => 'Longitude harus di antara -180 dan 180.',
+        ], [
+            'judul' => 'judul proyek',
+            'lokasi_hutan_id' => 'lokasi hutan',
+            'jenis_pohon_id' => 'jenis pohon',
+            'kode_prefix' => 'kode prefix',
+            'deskripsi' => 'deskripsi',
+            'target_ekologi' => 'target ekologi',
+            'biaya_per_bibit' => 'biaya per bibit',
+            'kuota_bibit' => 'kuota bibit',
+            'tanggal_mulai_tanam' => 'tanggal mulai tanam',
+            'tanggal_selesai_tanam' => 'tanggal selesai tanam',
+            'nama_area_konservasi' => 'nama area konservasi',
+            'provinsi' => 'provinsi',
+            'kabupaten' => 'kabupaten',
+            'latitude' => 'latitude',
+            'longitude' => 'longitude',
+            'luas_hektar' => 'luas hutan',
+            'deskripsi_lokasi' => 'deskripsi lokasi',
+        ]);
+
+        $project = DB::transaction(function () use ($data, $kelompok, $useNewLocation): Proyek {
+            $location = $useNewLocation
+                ? LokasiHutan::create([
+                    'kelompok_tani_id' => $kelompok->id,
+                    'nama_area_konservasi' => $data['nama_area_konservasi'],
+                    'provinsi' => $data['provinsi'],
+                    'kabupaten' => $data['kabupaten'],
+                    'latitude' => $data['latitude'],
+                    'longitude' => $data['longitude'],
+                    'luas_hektar' => $data['luas_hektar'] ?? null,
+                    'deskripsi' => $data['deskripsi_lokasi'] ?? null,
+                ])
+                : LokasiHutan::query()
+                    ->where('kelompok_tani_id', $kelompok->id)
+                    ->findOrFail($data['lokasi_hutan_id']);
+
+            return Proyek::create([
+                'lokasi_hutan_id' => $location->id,
+                'kelompok_tani_id' => $kelompok->id,
+                'jenis_pohon_id' => $data['jenis_pohon_id'],
+                'judul' => $data['judul'],
+                'kode_prefix' => $data['kode_prefix'] ?? null,
+                'deskripsi' => $data['deskripsi'],
+                'target_ekologi' => $data['target_ekologi'],
+                'biaya_per_bibit' => $data['biaya_per_bibit'],
+                'kuota_bibit' => $data['kuota_bibit'],
+                'bibit_dipesan' => 0,
+                'tanggal_mulai_tanam' => $data['tanggal_mulai_tanam'],
+                'tanggal_selesai_tanam' => $data['tanggal_selesai_tanam'],
+                'status' => 'draf',
+            ]);
+        });
+
+        return redirect()
+            ->route('mitra.projects.show', $project)
+            ->with('success', 'Proyek berhasil diajukan dan menunggu verifikasi admin.');
+    }
+
     /**
      * Rincian dana proyek: pakai alokasi manual admin jika ada, atau turunkan
      * dari total donasi terkonfirmasi agar proyek tanpa alokasi tidak Rp 0.
@@ -226,8 +370,20 @@ class MitraController extends Controller
             403
         );
 
+        if ($proyek->status === 'draf') {
+            return back()->with('error', 'Proyek masih draf dan menunggu verifikasi admin.');
+        }
+
+        if (! in_array($proyek->status, ['aktif', 'penuh', 'selesai'], true)) {
+            return back()->with('error', 'Status proyek ini hanya dapat diubah oleh admin.');
+        }
+
+        $allowedStatuses = $proyek->status === 'penuh'
+            ? ['selesai']
+            : ['aktif', 'selesai'];
+
         $data = $request->validate([
-            'status' => ['required', Rule::in(['aktif', 'selesai'])],
+            'status' => ['required', Rule::in($allowedStatuses)],
         ], [], [
             'status' => 'status proyek',
         ]);
@@ -403,6 +559,8 @@ class MitraController extends Controller
             'tanggal_laporan' => 'tanggal laporan',
         ]);
 
+        $this->ensureTreeBelongsToProject($data);
+
         $laporan->update($data);
 
         return redirect()
@@ -449,6 +607,8 @@ class MitraController extends Controller
             'tanggal_laporan' => 'tanggal laporan',
         ]);
 
+        $this->ensureTreeBelongsToProject($data);
+
         $data['pengguna_id'] = $request->user()->id;
         $data['status'] = 'draft';
 
@@ -457,6 +617,30 @@ class MitraController extends Controller
         return redirect()
             ->route('mitra.reports')
             ->with('success', 'Laporan lapangan berhasil dikirim ke admin AlamKu dan menunggu verifikasi.');
+    }
+
+    /**
+     * Pohon yang dilaporkan harus berasal dari proyek yang dipilih, agar
+     * laporan tidak menampilkan pohon dari proyek lain.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function ensureTreeBelongsToProject(array $data): void
+    {
+        if (empty($data['pohon_id'])) {
+            return;
+        }
+
+        $matches = Pohon::query()
+            ->whereKey($data['pohon_id'])
+            ->where('proyek_id', $data['proyek_id'])
+            ->exists();
+
+        if (! $matches) {
+            throw ValidationException::withMessages([
+                'pohon_id' => 'Pohon yang dipilih tidak berasal dari proyek ini.',
+            ]);
+        }
     }
 
     public function profile(Request $request): View
@@ -485,6 +669,7 @@ class MitraController extends Controller
             'deskripsi' => ['nullable', 'string'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ], [
+            'email.unique' => 'Email ini sudah dipakai akun lain.',
             'phone.regex' => 'Nomor telepon harus diawali angka 0 dan hanya boleh berisi angka.',
             'phone.max' => 'Nomor telepon maksimal 20 digit.',
         ], [
