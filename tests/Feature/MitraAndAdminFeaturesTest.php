@@ -366,4 +366,33 @@ class MitraAndAdminFeaturesTest extends TestCase
             LaporanLapangan::query()->where('judul', 'Laporan Salah Proyek')->count()
         );
     }
+
+    public function test_admin_cannot_report_a_tree_from_another_project(): void
+    {
+        $admin = $this->user('admin@alamku.test');
+        $report = LaporanLapangan::query()->firstOrFail();
+        $originalTreeId = $report->pohon_id;
+
+        $otherTree = Pohon::query()
+            ->where('proyek_id', '!=', $report->proyek_id)
+            ->firstOrFail();
+
+        $this->actingAs($admin)
+            ->put(route('laporan-lapangan.update', $report), [
+                'pohon_id' => $otherTree->id,
+                'proyek_id' => $report->proyek_id,
+                'pengguna_id' => $report->pengguna_id,
+                'judul' => $report->judul,
+                'deskripsi' => $report->deskripsi,
+                'kondisi' => $report->kondisi,
+                'tinggi_cm' => $report->tinggi_cm,
+                'diameter_cm' => $report->diameter_cm,
+                'tanggal_laporan' => $report->tanggal_laporan?->format('Y-m-d'),
+                'status' => $report->status,
+                'catatan_verifikasi' => $report->catatan_verifikasi,
+            ])
+            ->assertSessionHasErrors('pohon_id');
+
+        $this->assertSame($originalTreeId, $report->fresh()->pohon_id);
+    }
 }

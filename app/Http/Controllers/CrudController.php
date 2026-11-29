@@ -108,6 +108,7 @@ abstract class CrudController extends Controller
             $this->validationAttributes($fields)
         );
 
+        $validated = $this->afterValidate($validated, null);
         $validated = $this->prepareFileFields($request, $validated, $fields);
 
         $class = $this->modelClass();
@@ -161,6 +162,7 @@ abstract class CrudController extends Controller
             $this->validationAttributes($fields)
         );
 
+        $validated = $this->afterValidate($validated, $item);
         $validated = $this->prepareFileFields($request, $validated, $fields, $item);
 
         $this->fillModel($item, $validated, $fields);
@@ -309,6 +311,17 @@ abstract class CrudController extends Controller
 
             $item->setAttribute($name, $value);
         }
+    }
+
+    /**
+     * Hook untuk memvalidasi keterkaitan antar-field setelah aturan dasar lolos.
+     *
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    protected function afterValidate(array $validated, ?Model $item): array
+    {
+        return $validated;
     }
 
     /**

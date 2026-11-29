@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\LaporanLapangan;
 use App\Models\Pohon;
 use App\Models\Proyek;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Validation\ValidationException;
 
 class LaporanLapanganController extends CrudController
 {
@@ -26,6 +28,33 @@ class LaporanLapanganController extends CrudController
     protected function relations(): array
     {
         return ['proyek', 'pohon', 'pengguna'];
+    }
+
+    /**
+     * Pohon yang dilaporkan harus berasal dari proyek yang dipilih.
+     *
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    protected function afterValidate(array $validated, ?Model $item): array
+    {
+        $pohonId = $validated['pohon_id'] ?? null;
+        $proyekId = $validated['proyek_id'] ?? null;
+
+        if ($pohonId && $proyekId) {
+            $matches = Pohon::query()
+                ->whereKey($pohonId)
+                ->where('proyek_id', $proyekId)
+                ->exists();
+
+            if (! $matches) {
+                throw ValidationException::withMessages([
+                    'pohon_id' => 'Pohon yang dipilih tidak berasal dari proyek ini.',
+                ]);
+            }
+        }
+
+        return $validated;
     }
 
     protected function columns(): array
