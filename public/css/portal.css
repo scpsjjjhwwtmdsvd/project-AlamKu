@@ -1070,6 +1070,17 @@ body[data-role="admin"] {
     gap: 6px;
 }
 
+.inline-coord-group[hidden],
+.tree-coord-empty[hidden] {
+    display: none;
+}
+
+.tree-coord-empty {
+    color: var(--muted);
+    font-size: 11px;
+    font-style: italic;
+}
+
 .inline-coord-input {
     min-width: 118px;
     width: 126px;

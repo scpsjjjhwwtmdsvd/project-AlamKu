@@ -57,8 +57,9 @@
                                 $forestCoord = $lokasi?->latitude && $lokasi?->longitude
                                     ? $lokasi->latitude.', '.$lokasi->longitude
                                     : null;
+                                $isPlanted = $tree->status_kesehatan !== 'belum_ditanam';
                             @endphp
-                            <tr>
+                            <tr data-tree-row="{{ $tree->id }}">
                                 <td data-label="Kode"><span class="tree-code">{{ $tree->kode_pohon }}</span></td>
                                 <td data-label="Proyek">
                                     <a href="{{ route('mitra.projects.show', $tree->proyek) }}">{{ $tree->proyek?->judul ?? '-' }}</a>
@@ -84,7 +85,7 @@
                                     >
                                 </td>
                                 <td data-label="Koordinat Pohon">
-                                    <div class="inline-coord-group">
+                                    <div class="inline-coord-group" data-tree-coord-fields @unless ($isPlanted) hidden @endunless>
                                         <input
                                             class="inline-coord-input"
                                             type="number"
@@ -96,6 +97,7 @@
                                             placeholder="Latitude"
                                             form="tree-form-{{ $tree->id }}"
                                             aria-label="Latitude pohon {{ $tree->kode_pohon }}"
+                                            @unless ($isPlanted) disabled @endunless
                                         >
                                         <input
                                             class="inline-coord-input"
@@ -108,14 +110,16 @@
                                             placeholder="Longitude"
                                             form="tree-form-{{ $tree->id }}"
                                             aria-label="Longitude pohon {{ $tree->kode_pohon }}"
+                                            @unless ($isPlanted) disabled @endunless
                                         >
                                     </div>
+                                    <span class="tree-coord-empty" data-tree-coord-empty @if ($isPlanted) hidden @endif>Belum ditanam</span>
                                 </td>
                                 <td data-label="Perbarui">
                                     <form id="tree-form-{{ $tree->id }}" class="inline-status-form" method="POST" action="{{ route('mitra.trees.status', $tree) }}">
                                         @csrf
                                         @method('PUT')
-                                        <select name="status_kesehatan" aria-label="Status kesehatan {{ $tree->kode_pohon }}">
+                                        <select name="status_kesehatan" data-tree-status-select aria-label="Status kesehatan {{ $tree->kode_pohon }}">
                                             @foreach (['belum_ditanam' => 'Belum Ditanam', 'tumbuh_baik' => 'Tumbuh Baik', 'perlu_penyulaman' => 'Perlu Penyulaman', 'mati' => 'Mati'] as $value => $label)
                                                 <option value="{{ $value }}" @selected($tree->status_kesehatan === $value)>{{ $label }}</option>
                                             @endforeach
@@ -135,3 +139,32 @@
         {{ $trees->links() }}
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        (() => {
+            document.querySelectorAll('[data-tree-row]').forEach((row) => {
+                const select = row.querySelector('[data-tree-status-select]');
+                const fields = row.querySelector('[data-tree-coord-fields]');
+                const emptyNote = row.querySelector('[data-tree-coord-empty]');
+
+                if (!select || !fields || !emptyNote) {
+                    return;
+                }
+
+                const sync = () => {
+                    const planted = select.value !== 'belum_ditanam';
+
+                    fields.hidden = !planted;
+                    emptyNote.hidden = planted;
+                    fields.querySelectorAll('input').forEach((input) => {
+                        input.disabled = !planted;
+                    });
+                };
+
+                select.addEventListener('change', sync);
+                sync();
+            });
+        })();
+    </script>
+@endpush

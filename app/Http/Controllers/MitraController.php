@@ -267,12 +267,17 @@ class MitraController extends Controller
             $pohon->tanggal_tanam = $data['tanggal_tanam'] ?? null;
         }
 
-        if ($request->has('latitude')) {
-            $pohon->latitude = $data['latitude'] ?? null;
-        }
+        if ($data['status_kesehatan'] === 'belum_ditanam') {
+            $pohon->latitude = null;
+            $pohon->longitude = null;
+        } else {
+            if ($request->has('latitude')) {
+                $pohon->latitude = $data['latitude'] ?? null;
+            }
 
-        if ($request->has('longitude')) {
-            $pohon->longitude = $data['longitude'] ?? null;
+            if ($request->has('longitude')) {
+                $pohon->longitude = $data['longitude'] ?? null;
+            }
         }
 
         $pohon->timestamps = false;
