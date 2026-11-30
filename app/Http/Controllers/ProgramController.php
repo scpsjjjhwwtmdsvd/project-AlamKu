@@ -54,9 +54,9 @@ class ProgramController extends Controller
 
     public function show(Request $request, Proyek $proyek): View
     {
-        // Proyek draf/nonaktif belum boleh tampil di halaman publik, meskipun
-        // URL-nya ditebak dari luar.
-        abort_unless(in_array($proyek->status, ['aktif', 'penuh'], true), 404);
+        // Proyek selesai tetap boleh dilihat sebagai bukti hasil, tetapi
+        // draf/nonaktif tidak boleh tampil di halaman publik.
+        abort_unless(in_array($proyek->status, ['aktif', 'penuh', 'selesai'], true), 404);
 
         $proyek->load(['lokasiHutan', 'kelompokTani', 'jenisPohon']);
 
@@ -99,7 +99,13 @@ class ProgramController extends Controller
         }
 
         $availablePackages = array_filter($packages, static fn (array $package): bool => $package['available']);
-        $canAdopt = in_array($proyek->status, ['aktif', 'penuh'], true)
+        // Proyek selesai tetap tayang sebagai bukti hasil, tetapi tidak lagi
+        // menerima adopsi.
+        $isClosed = $proyek->status === 'selesai';
+        // Konservasi hanya bisa diadopsi saat aktif. Kampanye karhutla tetap
+        // menerima donasi operasional meski kuota bibitnya sudah penuh.
+        $canAdopt = ! $isClosed
+            && in_array($proyek->status, ['aktif', 'penuh'], true)
             && ($isKarhutla || $availablePackages !== []);
         $defaultPackage = $availablePackages === []
             ? $packages['starter']
@@ -134,6 +140,7 @@ class ProgramController extends Controller
             'isKarhutla',
             'allocType',
             'canAdopt',
+            'isClosed',
             'selectedPackage',
             'adoptData',
         ));

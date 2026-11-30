@@ -137,6 +137,13 @@
                     </div>
                 @endif
 
+                @if ($isClosed)
+                    <div class="adopt-closed">
+                        <strong>Program sudah selesai.</strong>
+                        <span>Penanaman telah ditutup. Anda tetap dapat melihat laporan dan pohon yang sudah tercatat.</span>
+                        <a class="btn" href="{{ route('impact') }}">Lihat dampaknya</a>
+                    </div>
+                @else
                 @auth
                     @if (auth()->user()->role === 'donatur')
                         @if ($canAdopt)
@@ -540,6 +547,7 @@
                         </div>
                     </div>
                 @endauth
+                @endif
 
                 <details class="fund-disclosure">
                     <summary>
