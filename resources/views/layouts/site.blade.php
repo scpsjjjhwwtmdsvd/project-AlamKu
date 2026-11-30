@@ -15,7 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/alamku.css') }}">
     <link rel="stylesheet" href="{{ asset('css/portal.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/pages/navbar-float.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/pages/navbar-float.css').'?v='.filemtime(public_path('css/pages/navbar-float.css')) }}">
     @stack('head')
 </head>
 <body class="@yield('body-class')">
@@ -72,6 +72,6 @@
     </footer>
 
     @stack('scripts')
-    <script src="{{ asset('js/navbar.js') }}" defer></script>
+    <script src="{{ asset('js/navbar.js').'?v='.filemtime(public_path('js/navbar.js')) }}" defer></script>
 </body>
 </html>

@@ -1,11 +1,9 @@
 /**
  * Navbar publik AlamKu.
  *
- * Selama kartu hero masih terlihat, navbar menyatu dengan hero (transparan,
- * teks putih). Setelah hero terlewati, navbar berubah menjadi pill mengambang.
- *
- * Ambang dihitung dari tinggi hero sehingga perilakunya sama di beranda,
- * daftar program, detail program, dan halaman dampak.
+ * Saat halaman berada di paling atas, navbar menyatu dengan kartu hero.
+ * Begitu halaman digulir sedikit saja, navbar langsung berubah menjadi pill
+ * mengambang.
  */
 (() => {
     const header = document.querySelector('.site-header-float');
@@ -14,38 +12,19 @@
         return;
     }
 
-    const hero = document.querySelector('[data-nav-hero]');
-
-    // Sisakan sedikit ruang agar pill muncul tepat sebelum hero benar-benar
-    // habis, bukan menunggu sampai piksel terakhir.
-    const MARGIN = 16;
-
-    const threshold = () => {
-        if (!hero) {
-            // Tanpa hero (mis. halaman galat), pill langsung aktif setelah
-            // sedikit gulir.
-            return 24;
-        }
-
-        return Math.max(24, hero.offsetTop + hero.offsetHeight - MARGIN);
-    };
-
-    let limit = threshold();
+    // Ambang kecil: cukup 5px gulir agar pill muncul. Nilai ini sengaja
+    // rendah supaya perubahan terasa langsung, bukan menunggu hero habis.
+    const THRESHOLD = 5;
 
     const sync = () => {
-        header.classList.toggle('is-scrolled', window.scrollY > limit);
-    };
-
-    const onResize = () => {
-        limit = threshold();
-        sync();
+        header.classList.toggle('is-scrolled', window.scrollY >= THRESHOLD);
     };
 
     // Handler langsung (tanpa requestAnimationFrame) agar tetap bekerja di
     // tab latar dan saat halaman dipulihkan dari cache.
     window.addEventListener('scroll', sync, { passive: true });
-    window.addEventListener('resize', onResize, { passive: true });
-    window.addEventListener('pageshow', onResize);
+    window.addEventListener('resize', sync, { passive: true });
+    window.addEventListener('pageshow', sync);
 
     sync();
 })();
