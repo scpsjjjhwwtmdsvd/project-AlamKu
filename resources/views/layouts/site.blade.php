@@ -2,6 +2,14 @@
     $currentUser = auth()->user();
     $dashboardRoute = $currentUser ? \App\Support\RoleHome::routeName($currentUser->role) : null;
     $dashboardLabel = $currentUser ? \App\Support\RoleHome::label($currentUser->role) : null;
+    $profileRoute = $currentUser
+        ? ($currentUser->role === 'mitra' ? 'mitra.profile' : ($currentUser->role === 'admin' ? 'admin.dashboard' : 'akun.profile'))
+        : null;
+    $initials = collect(explode(' ', (string) $currentUser?->name))
+        ->filter()
+        ->take(2)
+        ->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))
+        ->implode('');
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -40,11 +48,26 @@
 
             <div class="header-actions">
                 @auth
-                    <a class="btn btn-ghost" href="{{ route($dashboardRoute) }}">{{ $dashboardLabel }}</a>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button class="btn btn-dark" type="submit">Keluar</button>
-                    </form>
+                    <details class="user-menu">
+                        <summary class="user-chip" aria-label="Menu akun {{ $currentUser->name }}">
+                            <span class="avatar">{{ $initials }}</span>
+                        </summary>
+                        <div class="user-panel">
+                            <div class="user-panel-head">
+                                <strong>{{ $currentUser->name }}</strong>
+                                <span>{{ $currentUser->email }}</span>
+                            </div>
+                            <a href="{{ route($dashboardRoute) }}">{{ $dashboardLabel }}</a>
+                            @if ($profileRoute)
+                                <a href="{{ route($profileRoute) }}">Profil</a>
+                            @endif
+                            <a href="{{ route('home') }}">Beranda situs</a>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit">Keluar</button>
+                            </form>
+                        </div>
+                    </details>
                 @else
                     <a class="btn btn-ghost" href="{{ route('login') }}">Masuk</a>
                     <a class="btn btn-dark" href="{{ route('register') }}">Jadi Donatur</a>
@@ -72,6 +95,7 @@
     </footer>
 
     @stack('scripts')
+    <script src="{{ asset('js/user-menu.js').'?v='.filemtime(public_path('js/user-menu.js')) }}" defer></script>
     <script src="{{ asset('js/navbar.js').'?v='.filemtime(public_path('js/navbar.js')) }}" defer></script>
 </body>
 </html>
