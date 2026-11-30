@@ -49,54 +49,54 @@
     -webkit-backdrop-filter: none;
 }
 
-.site-header-float:not(.is-scrolled) .logo-mark {
+.site-header-float:not(.is-scrolled):not(.is-portal) .logo-mark {
     /* Lingkaran putih dengan ikon hijau agar tetap terbaca di atas foto terang. */
     background: rgba(255, 255, 255, 0.94);
     color: var(--forest);
 }
 
-.site-header-float:not(.is-scrolled) .logo-text {
+.site-header-float:not(.is-scrolled):not(.is-portal) .logo-text {
     color: #fff;
     text-shadow: 0 1px 12px rgba(9, 26, 18, 0.45);
 }
 
-.site-header-float:not(.is-scrolled) .logo-text small {
+.site-header-float:not(.is-scrolled):not(.is-portal) .logo-text small {
     color: rgba(255, 255, 255, 0.72);
 }
 
-.site-header-float:not(.is-scrolled) .nav-links > a {
+.site-header-float:not(.is-scrolled):not(.is-portal) .nav-links > a {
     color: rgba(255, 255, 255, 0.92);
     text-shadow: 0 1px 12px rgba(9, 26, 18, 0.45);
 }
 
-.site-header-float:not(.is-scrolled) .nav-links > a:hover {
+.site-header-float:not(.is-scrolled):not(.is-portal) .nav-links > a:hover {
     background: rgba(255, 255, 255, 0.16);
     color: #fff;
 }
 
-.site-header-float:not(.is-scrolled) .nav-links > a.active {
+.site-header-float:not(.is-scrolled):not(.is-portal) .nav-links > a.active {
     background: #fff;
     color: var(--forest);
 }
 
-.site-header-float:not(.is-scrolled) .header-actions .btn-ghost {
+.site-header-float:not(.is-scrolled):not(.is-portal) .header-actions .btn-ghost {
     color: rgba(255, 255, 255, 0.95);
     text-shadow: 0 1px 12px rgba(9, 26, 18, 0.45);
 }
 
-.site-header-float:not(.is-scrolled) .header-actions .btn-ghost:hover {
+.site-header-float:not(.is-scrolled):not(.is-portal) .header-actions .btn-ghost:hover {
     background: rgba(255, 255, 255, 0.16);
     color: #fff;
 }
 
-.site-header-float:not(.is-scrolled) .header-actions .btn-dark {
+.site-header-float:not(.is-scrolled):not(.is-portal) .header-actions .btn-dark {
     border-color: #fff;
     background: #fff;
     color: var(--forest);
     box-shadow: 0 6px 18px rgba(9, 26, 18, 0.18);
 }
 
-.site-header-float:not(.is-scrolled) .header-actions .btn-dark:hover {
+.site-header-float:not(.is-scrolled):not(.is-portal) .header-actions .btn-dark:hover {
     border-color: #fff;
     background: #f1ece0;
     transform: translateY(-1px);
