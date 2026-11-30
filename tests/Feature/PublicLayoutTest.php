@@ -1,0 +1,44 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class PublicLayoutTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_public_pages_include_floating_navbar_assets(): void
+    {
+        foreach ([route('home'), route('program.index'), route('impact')] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertSee('site-header-float')
+                ->assertSee('data-nav-hero', false)
+                ->assertSee('js/navbar.js');
+        }
+    }
+
+    public function test_navbar_script_uses_a_small_scroll_threshold(): void
+    {
+        $script = (string) file_get_contents(public_path('js/navbar.js'));
+
+        // Ambang harus kecil (5-20px) supaya pill muncul hampir langsung.
+        $this->assertMatchesRegularExpression('/THRESHOLD\s*=\s*(\d+)/', $script);
+
+        preg_match('/THRESHOLD\s*=\s*(\d+)/', $script, $matches);
+
+        $this->assertGreaterThanOrEqual(5, (int) $matches[1]);
+        $this->assertLessThanOrEqual(20, (int) $matches[1]);
+    }
+
+    public function test_public_hero_uses_the_same_geometry_as_home(): void
+    {
+        foreach (['pages/home.css', 'pages/program-index.css', 'pages/program-show.css', 'pages/impact.css'] as $file) {
+            $css = (string) file_get_contents(public_path('css/'.$file));
+
+            $this->assertStringContainsString('max(620px, calc(100svh - 96px))', $css, $file.' harus memakai tinggi hero yang sama');
+        }
+    }
+}
