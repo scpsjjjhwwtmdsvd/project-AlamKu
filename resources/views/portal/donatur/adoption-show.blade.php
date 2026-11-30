@@ -60,12 +60,20 @@
             <div class="pay-success-copy">
                 <h2 id="pay-success-title">Pembayaran berhasil.</h2>
                 <p>
-                    Paket {{ $paymentSuccess['package'] }} untuk {{ $project?->judul ?? 'program konservasi' }}
+                    {{ $paymentSuccess['operasional'] ?? false ? 'Donasi' : 'Paket '.$paymentSuccess['package'] }}
+                    untuk {{ $project?->judul ?? 'program konservasi' }}
                     sudah dikonfirmasi otomatis pada mode demo.
                 </p>
                 <div class="pay-success-meta">
                     <div><span>Kode pesanan</span><strong>{{ $paymentSuccess['kode_pesanan'] }}</strong></div>
-                    <div><span>Bibit</span><strong>{{ number_format($paymentSuccess['trees'], 0, ',', '.') }} bibit</strong></div>
+                    <div>
+                        <span>Bibit</span>
+                        <strong>
+                            {{ ($paymentSuccess['trees'] ?? 0) > 0
+                                ? number_format($paymentSuccess['trees'], 0, ',', '.').' bibit'
+                                : 'Tanpa bibit (operasional)' }}
+                        </strong>
+                    </div>
                     <div><span>Dibayar</span><strong>Rp {{ number_format($paymentSuccess['total'], 0, ',', '.') }}</strong></div>
                     <div><span>Metode</span><strong>{{ $paymentSuccess['payment_method'] ?? 'QRIS' }}</strong></div>
                     @if ($paymentSuccess['payment_source'] ?? null)

@@ -117,11 +117,21 @@
 
         <div class="report-grid">
             @forelse ($reports as $report)
-                @php $photo = $report->fotoGeotag->first(); @endphp
+                @php
+                    $photo = $report->fotoGeotag->first();
+                    // Foto hasil unggahan admin disimpan sebagai path relatif
+                    // (uploads/...), bukan URL absolut. Sebelumnya foto seperti
+                    // ini tidak pernah tampil di halaman publik.
+                    $photoUrl = $photo?->path
+                        ? (\Illuminate\Support\Str::startsWith($photo->path, ['http://', 'https://', '//'])
+                            ? $photo->path
+                            : asset($photo->path))
+                        : null;
+                @endphp
                 <article class="report-card">
-                    @if ($photo && str_starts_with((string) $photo->path, 'http'))
+                    @if ($photoUrl)
                         <div class="report-media">
-                            <img src="{{ $photo->path }}" alt="Dokumentasi {{ $report->judul }}" loading="lazy">
+                            <img src="{{ $photoUrl }}" alt="Dokumentasi {{ $report->judul }}" loading="lazy">
                         </div>
                     @endif
                     <div class="report-body">
