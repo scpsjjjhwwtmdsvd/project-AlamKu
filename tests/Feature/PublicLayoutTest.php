@@ -2,12 +2,22 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
+use Database\Seeders\DemoDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class PublicLayoutTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Test portal di bawah butuh akun demo untuk tiap peran.
+        $this->seed(DemoDataSeeder::class);
+    }
 
     public function test_public_pages_include_floating_navbar_assets(): void
     {
@@ -40,5 +50,30 @@ class PublicLayoutTest extends TestCase
 
             $this->assertStringContainsString('max(620px, calc(100svh - 96px))', $css, $file.' harus memakai tinggi hero yang sama');
         }
+    }
+
+    public function test_portal_and_admin_layouts_use_the_floating_navbar(): void
+    {
+        $donatur = User::query()->where('email', 'donatur@alamku.test')->firstOrFail();
+        $mitra = User::query()->where('email', 'mitra@alamku.test')->firstOrFail();
+        $admin = User::query()->where('email', 'admin@alamku.test')->firstOrFail();
+
+        foreach ([[$donatur, route('akun.dashboard')], [$mitra, route('mitra.dashboard')], [$admin, route('admin.dashboard')]] as [$user, $url]) {
+            $this->actingAs($user)
+                ->get($url)
+                ->assertOk()
+                ->assertSee('site-header-float is-portal', false)
+                ->assertSee('js/navbar.js');
+        }
+    }
+
+    public function test_navbar_assets_are_cache_busted(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            // URL aset diberi versi dari waktu ubah berkas agar browser tidak
+            // memakai salinan lama setelah CSS/JS diperbarui.
+            ->assertSee('navbar-float.css?v=', false)
+            ->assertSee('navbar.js?v=', false);
     }
 }

@@ -40,7 +40,7 @@
 
 /* ---------- Keadaan 1: menempel di hero ---------- */
 
-.site-header-float:not(.is-scrolled) .header-inner {
+.site-header-float:not(.is-scrolled):not(.is-portal) .header-inner {
     /* Benar-benar menyatu dengan kartu hero: tanpa border dan latar. */
     border: 1px solid transparent;
     background: transparent;
@@ -223,6 +223,225 @@
 
 .site-header-float .header-actions form {
     display: flex;
+}
+
+/* ============================================================
+   Varian portal (donatur, mitra, admin)
+   Tidak punya hero foto, jadi pill selalu tampil dan konten
+   didorong ke bawah agar tidak tertutup.
+   ============================================================ */
+
+body.portal:has(.site-header-float) {
+    padding-top: 74px;
+}
+
+.site-header-float.is-portal .header-inner {
+    /* Portal memakai pill penuh, bukan navbar yang menyatu dengan hero. */
+    width: fit-content;
+    max-width: min(1180px, 100%);
+    padding: 6px 7px 6px 14px;
+    gap: 14px;
+    border: 1px solid rgba(228, 222, 208, 0.85);
+    background: rgba(255, 253, 247, 0.86);
+    box-shadow:
+        0 12px 28px rgba(18, 43, 31, 0.08),
+        0 1px 0 rgba(255, 255, 255, 0.7) inset;
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+}
+
+.site-header-float.is-portal .logo {
+    gap: 9px;
+}
+
+.site-header-float.is-portal .logo-mark {
+    width: 30px;
+    height: 30px;
+}
+
+.site-header-float.is-portal .logo-mark svg {
+    width: 15px;
+    height: 15px;
+}
+
+.site-header-float.is-portal .logo-text {
+    font-size: 17px;
+    letter-spacing: -0.02em;
+}
+
+.site-header-float.is-portal .logo-text small {
+    margin-top: 2px;
+    font-size: 7px;
+    letter-spacing: 0.2em;
+}
+
+.site-header-float.is-portal .nav-links {
+    gap: 2px;
+}
+
+.site-header-float.is-portal .nav-links > a {
+    padding: 8px 13px;
+    border: 0;
+    border-radius: 999px;
+    color: #4a5a50;
+    font-size: 11.5px;
+    font-weight: 600;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.site-header-float.is-portal .nav-links > a:hover {
+    background: rgba(20, 61, 43, 0.06);
+    border-color: transparent;
+    color: var(--ink);
+}
+
+.site-header-float.is-portal .nav-links > a.active {
+    background: var(--forest);
+    border-color: transparent;
+    color: var(--cream);
+}
+
+/* Dropdown "Data Master" pada navbar admin. */
+.site-header-float.is-portal .nav-drop > summary {
+    padding: 8px 13px;
+    border: 0;
+    border-radius: 999px;
+    color: #4a5a50;
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+.site-header-float.is-portal .nav-drop > summary:hover,
+.site-header-float.is-portal .nav-drop[open] > summary {
+    background: rgba(20, 61, 43, 0.06);
+    border-color: transparent;
+    color: var(--ink);
+}
+
+.site-header-float.is-portal .header-actions {
+    gap: 6px;
+}
+
+.site-header-float.is-portal .header-actions .btn {
+    height: 34px;
+    padding: 0 16px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+.site-header-float.is-portal .header-actions .btn-ghost {
+    border-color: transparent;
+    background: transparent;
+    color: #4a5a50;
+}
+
+.site-header-float.is-portal .header-actions .btn-ghost:hover {
+    background: rgba(20, 61, 43, 0.06);
+    color: var(--ink);
+}
+
+.site-header-float.is-portal .header-actions .btn-dark {
+    border-color: var(--forest);
+    background: var(--forest);
+    color: var(--cream);
+    box-shadow: 0 6px 16px rgba(20, 61, 43, 0.22);
+}
+
+.site-header-float.is-portal .header-actions .btn-dark:hover {
+    background: #0f3122;
+    border-color: #0f3122;
+}
+
+/* Chip pengguna dan notifikasi dirapatkan mengikuti tinggi pill. */
+.site-header-float.is-portal .user-chip {
+    padding: 3px 10px 3px 3px;
+    border-color: transparent;
+    background: transparent;
+}
+
+.site-header-float.is-portal .user-chip:hover {
+    background: rgba(20, 61, 43, 0.06);
+}
+
+.site-header-float.is-portal .avatar {
+    width: 28px;
+    height: 28px;
+}
+
+.site-header-float.is-portal .notif-chip {
+    padding: 5px 9px;
+    font-size: 10px;
+}
+
+@media (max-width: 980px) {
+    .site-header-float.is-portal .header-inner {
+        width: 100%;
+        flex-wrap: nowrap;
+        gap: 10px;
+        padding: 6px 7px 6px 12px;
+    }
+
+    .site-header-float.is-portal .nav-links {
+        order: 0;
+        flex: 1 1 auto;
+        width: auto;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .site-header-float.is-portal .nav-links::-webkit-scrollbar {
+        display: none;
+    }
+
+    .site-header-float.is-portal .nav-links > a,
+    .site-header-float.is-portal .nav-drop > summary {
+        padding: 7px 11px;
+        font-size: 11px;
+    }
+
+    .site-header-float.is-portal .header-actions {
+        margin-left: 0;
+        gap: 4px;
+    }
+
+    .site-header-float.is-portal .header-actions .btn {
+        height: 32px;
+        padding: 0 13px;
+        font-size: 11px;
+    }
+
+    .site-header-float.is-portal .logo-text small {
+        display: none;
+    }
+
+    .site-header-float.is-portal .user-chip-name {
+        display: none;
+    }
+}
+
+@media (max-width: 640px) {
+    body.portal:has(.site-header-float) {
+        padding-top: 66px;
+    }
+
+    .site-header-float.is-portal .logo-text {
+        font-size: 15.5px;
+    }
+
+    .site-header-float.is-portal .nav-links > a,
+    .site-header-float.is-portal .nav-drop > summary {
+        padding: 7px 9px;
+    }
+}
+
+@media (max-width: 520px) {
+    .site-header-float.is-portal .header-actions .btn-ghost {
+        display: none;
+    }
 }
 
 /* ---------- Responsif ---------- */

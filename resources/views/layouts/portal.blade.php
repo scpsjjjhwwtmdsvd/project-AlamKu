@@ -70,10 +70,11 @@
     <link rel="stylesheet" href="{{ asset('css/alamku.css') }}">
     <link rel="stylesheet" href="{{ asset('css/portal.css') }}">
     <link rel="stylesheet" href="{{ asset($role === 'mitra' ? 'css/portal-mitra.css' : 'css/portal-donatur.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/pages/navbar-float.css').'?v='.filemtime(public_path('css/pages/navbar-float.css')) }}">
     @stack('head')
 </head>
 <body class="portal" data-role="{{ $role }}">
-    <header class="site-header">
+    <header class="site-header site-header-float is-portal">
         <div class="header-inner">
             <a class="logo" href="{{ route($meta['home']) }}" aria-label="AlamKu: {{ $meta['label'] }}">
                 <span class="logo-mark" aria-hidden="true">
@@ -155,6 +156,7 @@
     </footer>
 
     <script src="{{ asset('js/user-menu.js') }}" defer></script>
+    <script src="{{ asset('js/navbar.js').'?v='.filemtime(public_path('js/navbar.js')) }}" defer></script>
     @stack('scripts')
 </body>
 </html>
