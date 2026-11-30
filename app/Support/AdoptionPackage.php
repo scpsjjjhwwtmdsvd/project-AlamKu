@@ -88,6 +88,27 @@ final class AdoptionPackage
     }
 
     /**
+     * Hitung paket kustom dari nominal yang dimasukkan donatur.
+     *
+     * @return array{key: string, name: string, trees: int, price: int, price_per_tree: int, remainder: int}
+     */
+    public static function custom(int $amount, Proyek $project): array
+    {
+        $pricePerTree = self::priceForProject($project);
+        $amount = max(0, $amount);
+        $trees = intdiv($amount, $pricePerTree);
+
+        return [
+            'key' => 'nominal',
+            'name' => 'Nominal sendiri',
+            'trees' => $trees,
+            'price' => $amount,
+            'price_per_tree' => $pricePerTree,
+            'remainder' => $amount - ($trees * $pricePerTree),
+        ];
+    }
+
+    /**
      * Cocokkan jumlah bibit dan nominal untuk mengenali paket dari pesanan lama.
      *
      * @return array{key: string, name: string, trees: int, price: int, price_per_tree: int}|null

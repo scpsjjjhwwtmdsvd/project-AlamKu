@@ -97,6 +97,7 @@ class ProgramController extends Controller
             'default' => $defaultPackage['key'],
             'remaining' => $remaining,
             'max_quantity' => 10,
+            'min_transaction' => AdoptionPackage::MINIMUM_TRANSACTION,
         ];
 
         return view('program.show', compact(

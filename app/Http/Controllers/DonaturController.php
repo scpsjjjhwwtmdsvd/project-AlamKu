@@ -98,8 +98,10 @@ class DonaturController extends Controller
     public function storeAdoption(Request $request, Proyek $proyek): RedirectResponse
     {
         $data = $request->validate([
-            'paket' => ['required', 'string', Rule::in(array_keys(AdoptionPackage::allForProject($proyek)))],
-            'kuantitas' => ['nullable', 'integer', 'min:1', 'max:10'],
+            'mode' => ['nullable', Rule::in(['paket', 'nominal'])],
+            'paket' => ['nullable', 'string', 'required_if:mode,paket', Rule::in(array_keys(AdoptionPackage::allForProject($proyek)))],
+            'kuantitas' => ['nullable', 'integer', 'min:1', 'max:10', 'required_if:mode,paket'],
+            'nominal' => ['nullable', 'integer', 'min:50000', 'max:100000000', 'required_if:mode,nominal'],
             'metode' => ['required', 'string', Rule::in(array_keys(PaymentMethod::channels()))],
             'bank' => ['nullable', 'string', 'required_if:metode,virtual_account', Rule::in(PaymentMethod::banks())],
             'nomor_rekening' => ['nullable', 'string', 'required_if:metode,virtual_account', 'min:6', 'max:24', 'regex:/^[0-9]+$/'],
@@ -122,9 +124,16 @@ class DonaturController extends Controller
             'nomor_hp.regex' => 'Nomor HP harus diawali 0 dan berisi angka.',
             'kuantitas.min' => 'Jumlah paket minimal 1.',
             'kuantitas.max' => 'Jumlah paket maksimal 10.',
+            'mode.in' => 'Jenis adopsi tidak dikenali.',
+            'paket.required_if' => 'Pilih paket adopsi.',
+            'nominal.required_if' => 'Masukkan nominal donasi.',
+            'nominal.min' => 'Nominal minimal Rp 50.000.',
+            'nominal.max' => 'Nominal terlalu besar.',
         ], [
+            'mode' => 'jenis adopsi',
             'paket' => 'paket adopsi',
             'kuantitas' => 'jumlah paket',
+            'nominal' => 'nominal donasi',
             'metode' => 'metode pembayaran',
             'bank' => 'bank',
             'nomor_rekening' => 'nomor rekening',
@@ -132,17 +141,37 @@ class DonaturController extends Controller
             'nomor_hp' => 'nomor HP',
         ]);
 
-        $package = AdoptionPackage::findForProject($data['paket'], $proyek);
+        $mode = $data['mode'] ?? 'paket';
+        $quantity = 1;
+        $remainder = 0;
 
-        if ($package === null) {
-            throw ValidationException::withMessages([
-                'paket' => 'Paket adopsi tidak dikenali.',
-            ]);
+        if ($mode === 'nominal') {
+            $package = AdoptionPackage::custom((int) $data['nominal'], $proyek);
+
+            if ($package['trees'] < 1) {
+                throw ValidationException::withMessages([
+                    'nominal' => 'Nominal belum cukup untuk satu bibit pada proyek ini.',
+                ]);
+            }
+
+            $treeCount = $package['trees'];
+            $totalPrice = $package['price'];
+            $remainder = $package['remainder'];
+            $hargaPerBibit = $package['price_per_tree'];
+        } else {
+            $package = AdoptionPackage::findForProject($data['paket'], $proyek);
+
+            if ($package === null) {
+                throw ValidationException::withMessages([
+                    'paket' => 'Paket adopsi tidak dikenali.',
+                ]);
+            }
+
+            $quantity = (int) ($data['kuantitas'] ?? 1);
+            $treeCount = $package['trees'] * $quantity;
+            $totalPrice = $package['price'] * $quantity;
+            $hargaPerBibit = intdiv($totalPrice, $treeCount);
         }
-
-        $quantity = (int) ($data['kuantitas'] ?? 1);
-        $treeCount = $package['trees'] * $quantity;
-        $totalPrice = $package['price'] * $quantity;
 
         $method = $data['metode'];
         $methodLabel = PaymentMethod::label($method);
@@ -157,7 +186,7 @@ class DonaturController extends Controller
             default => 'QRIS Simulasi AlamKu',
         };
 
-        $order = DB::transaction(function () use ($request, $proyek, $package, $quantity, $treeCount, $totalPrice, $method, $methodLabel, $provider, $source): PesananAdopsi {
+        $order = DB::transaction(function () use ($request, $proyek, $package, $mode, $quantity, $treeCount, $totalPrice, $remainder, $hargaPerBibit, $method, $methodLabel, $provider, $source): PesananAdopsi {
             // Kunci baris proyek agar dua donatur yang membayar bersamaan tidak
             // dapat melampaui kuota bibit.
             $lockedProyek = Proyek::query()->lockForUpdate()->find($proyek->id);
@@ -174,7 +203,7 @@ class DonaturController extends Controller
                 throw ValidationException::withMessages([
                     'paket' => $remaining < 1
                         ? 'Program ini sedang tidak menerima adopsi baru.'
-                        : 'Sisa kuota program ini hanya '.number_format($remaining, 0, ',', '.').' bibit. Kurangi jumlah paket atau pilih paket yang lebih kecil.',
+                        : 'Sisa kuota program ini hanya '.number_format($remaining, 0, ',', '.').' bibit. Kurangi nominal atau jumlah paket.',
                 ]);
             }
 
@@ -187,7 +216,7 @@ class DonaturController extends Controller
                 'donatur_id' => $request->user()->id,
                 'proyek_id' => $proyek->id,
                 'jumlah_bibit' => $treeCount,
-                'harga_per_bibit' => intdiv($totalPrice, $treeCount),
+                'harga_per_bibit' => $hargaPerBibit,
                 'total_bayar' => $totalPrice,
                 'status' => 'terkonfirmasi',
                 'batas_bayar' => now()->addDay(),
@@ -206,8 +235,11 @@ class DonaturController extends Controller
                     'channel' => $method,
                     'channel_label' => $methodLabel,
                     'sumber' => $source,
+                    'mode' => $mode,
                     'paket' => $package['key'],
                     'kuantitas' => $quantity,
+                    'nominal' => $totalPrice,
+                    'sisa' => $remainder,
                     'jumlah_bibit' => $treeCount,
                     'alokasi' => AdoptionPackage::allocation($totalPrice),
                 ],
@@ -231,7 +263,9 @@ class DonaturController extends Controller
             ->with('payment_success', [
                 'kode_pesanan' => $order->kode_pesanan,
                 'package' => $package['name'],
+                'mode' => $mode,
                 'quantity' => $quantity,
+                'remainder' => $remainder,
                 'trees' => $treeCount,
                 'total' => $totalPrice,
                 'allocation' => AdoptionPackage::allocation($totalPrice),

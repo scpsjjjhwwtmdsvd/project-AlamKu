@@ -57,4 +57,15 @@ class AdoptionPackageTest extends TestCase
         $this->assertSame(50, $packages['rimba']['trees']);
         $this->assertSame(100, $packages['lanskap']['trees']);
     }
+
+    public function test_custom_nominal_calculates_trees_and_remainder(): void
+    {
+        $project = new Proyek(['biaya_per_bibit' => 25000]);
+        $custom = AdoptionPackage::custom(77000, $project);
+
+        $this->assertSame(3, $custom['trees']);
+        $this->assertSame(77000, $custom['price']);
+        $this->assertSame(25000, $custom['price_per_tree']);
+        $this->assertSame(2000, $custom['remainder']);
+    }
 }
