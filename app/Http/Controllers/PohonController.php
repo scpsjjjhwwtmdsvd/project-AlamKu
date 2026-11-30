@@ -55,6 +55,14 @@ class PohonController extends CrudController
             }
         }
 
+        // Pohon yang dikembalikan ke "belum ditanam" tidak boleh menyimpan
+        // sisa data tanam. Aturan ini sama dengan yang dipakai mitra.
+        if (($validated['status_kesehatan'] ?? null) === 'belum_ditanam') {
+            $validated['tanggal_tanam'] = null;
+            $validated['latitude'] = null;
+            $validated['longitude'] = null;
+        }
+
         return $validated;
     }
 

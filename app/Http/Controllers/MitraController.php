@@ -704,7 +704,8 @@ class MitraController extends Controller
                 File::ensureDirectoryExists($directory);
 
                 $file = $request->file('foto_profil');
-                $filename = Str::random(16).'.'.strtolower($file->getClientOriginalExtension() ?: 'jpg');
+                $extension = strtolower((string) ($file->extension() ?: 'jpg'));
+                $filename = Str::random(16).'.'.$extension;
                 $file->move($directory, $filename);
 
                 $fotoProfil = 'uploads/mitra/'.$filename;

@@ -397,7 +397,10 @@ abstract class CrudController extends Controller
                 File::ensureDirectoryExists($directory);
 
                 $file = $request->file($name);
-                $filename = Str::random(16).'.'.strtolower($file->getClientOriginalExtension() ?: 'jpg');
+                // Ekstensi diambil dari MIME asli, bukan nama berkas kiriman
+                // pengguna, supaya berkas .php/.phtml tidak bisa diselipkan.
+                $extension = strtolower((string) ($file->extension() ?: 'jpg'));
+                $filename = Str::random(16).'.'.$extension;
                 $file->move($directory, $filename);
 
                 $validated[$name] = 'uploads/'.$this->routePrefix().'/'.$filename;
