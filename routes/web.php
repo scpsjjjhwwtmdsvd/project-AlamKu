@@ -19,33 +19,15 @@ use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\ProyekController;
 use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| Halaman publik
-|--------------------------------------------------------------------------
-*/
-
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/program', [ProgramController::class, 'index'])->name('program.index');
 Route::get('/program/{proyek}', [ProgramController::class, 'show'])->name('program.show');
-
-/*
-|--------------------------------------------------------------------------
-| Autentikasi
-|--------------------------------------------------------------------------
-*/
 
 Route::get('/masuk', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/masuk', [AuthController::class, 'login'])->name('login.attempt');
 Route::get('/daftar', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/daftar', [AuthController::class, 'register'])->name('register.store');
 Route::post('/keluar', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
-
-/*
-|--------------------------------------------------------------------------
-| Ruang Donatur (pengguna)
-|--------------------------------------------------------------------------
-*/
 
 Route::middleware(['auth', 'role:donatur'])->group(function (): void {
     Route::prefix('akun')->name('akun.')->group(function (): void {
@@ -58,12 +40,6 @@ Route::middleware(['auth', 'role:donatur'])->group(function (): void {
 
     Route::post('/program/{proyek}/adopsi', [DonaturController::class, 'storeAdoption'])->name('program.adopt');
 });
-
-/*
-|--------------------------------------------------------------------------
-| Ruang Tani (mitra)
-|--------------------------------------------------------------------------
-*/
 
 Route::middleware(['auth', 'role:mitra'])->prefix('mitra')->name('mitra.')->group(function (): void {
     Route::get('/', [MitraController::class, 'dashboard'])->name('dashboard');
@@ -82,17 +58,6 @@ Route::middleware(['auth', 'role:mitra'])->prefix('mitra')->name('mitra.')->grou
     Route::get('/profil', [MitraController::class, 'profile'])->name('profile');
     Route::put('/profil', [MitraController::class, 'updateProfile'])->name('profile.update');
 });
-
-/*
-|--------------------------------------------------------------------------
-| Ruang Admin
-|--------------------------------------------------------------------------
-|
-| Seluruh resource CRUD tetap memakai nama route lama (proyek.index, dst.)
-| agar kontrak data dan view CRUD tidak berubah, tetapi URL-nya dipindah
-| ke /admin dan hanya dapat diakses oleh peran admin.
-|
-*/
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function (): void {
     Route::get('/', [AdminController::class, 'dashboard'])->name('admin.dashboard');
