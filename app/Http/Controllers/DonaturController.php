@@ -98,7 +98,8 @@ class DonaturController extends Controller
     public function storeAdoption(Request $request, Proyek $proyek): RedirectResponse
     {
         $data = $request->validate([
-            'paket' => ['required', 'string', Rule::in(array_keys(AdoptionPackage::all()))],
+            'paket' => ['required', 'string', Rule::in(array_keys(AdoptionPackage::allForProject($proyek)))],
+            'kuantitas' => ['nullable', 'integer', 'min:1', 'max:10'],
             'metode' => ['required', 'string', Rule::in(array_keys(PaymentMethod::channels()))],
             'bank' => ['nullable', 'string', 'required_if:metode,virtual_account', Rule::in(PaymentMethod::banks())],
             'nomor_rekening' => ['nullable', 'string', 'required_if:metode,virtual_account', 'min:6', 'max:24', 'regex:/^[0-9]+$/'],
@@ -119,8 +120,11 @@ class DonaturController extends Controller
             'nomor_hp.min' => 'Nomor HP terlalu pendek.',
             'nomor_hp.max' => 'Nomor HP terlalu panjang.',
             'nomor_hp.regex' => 'Nomor HP harus diawali 0 dan berisi angka.',
+            'kuantitas.min' => 'Jumlah paket minimal 1.',
+            'kuantitas.max' => 'Jumlah paket maksimal 10.',
         ], [
             'paket' => 'paket adopsi',
+            'kuantitas' => 'jumlah paket',
             'metode' => 'metode pembayaran',
             'bank' => 'bank',
             'nomor_rekening' => 'nomor rekening',
@@ -128,13 +132,17 @@ class DonaturController extends Controller
             'nomor_hp' => 'nomor HP',
         ]);
 
-        $package = AdoptionPackage::find($data['paket']);
+        $package = AdoptionPackage::findForProject($data['paket'], $proyek);
 
         if ($package === null) {
             throw ValidationException::withMessages([
                 'paket' => 'Paket adopsi tidak dikenali.',
             ]);
         }
+
+        $quantity = (int) ($data['kuantitas'] ?? 1);
+        $treeCount = $package['trees'] * $quantity;
+        $totalPrice = $package['price'] * $quantity;
 
         $method = $data['metode'];
         $methodLabel = PaymentMethod::label($method);
@@ -149,7 +157,7 @@ class DonaturController extends Controller
             default => 'QRIS Simulasi AlamKu',
         };
 
-        $order = DB::transaction(function () use ($request, $proyek, $package, $method, $methodLabel, $provider, $source): PesananAdopsi {
+        $order = DB::transaction(function () use ($request, $proyek, $package, $quantity, $treeCount, $totalPrice, $method, $methodLabel, $provider, $source): PesananAdopsi {
             // Kunci baris proyek agar dua donatur yang membayar bersamaan tidak
             // dapat melampaui kuota bibit.
             $lockedProyek = Proyek::query()->lockForUpdate()->find($proyek->id);
@@ -162,11 +170,11 @@ class DonaturController extends Controller
 
             $remaining = max(0, (int) $lockedProyek->kuota_bibit - (int) $lockedProyek->bibit_dipesan);
 
-            if ($lockedProyek->status !== 'aktif' || $remaining < $package['trees']) {
+            if ($lockedProyek->status !== 'aktif' || $remaining < $treeCount) {
                 throw ValidationException::withMessages([
                     'paket' => $remaining < 1
                         ? 'Program ini sedang tidak menerima adopsi baru.'
-                        : 'Sisa kuota program ini hanya '.number_format($remaining, 0, ',', '.').' bibit. Pilih paket yang lebih kecil.',
+                        : 'Sisa kuota program ini hanya '.number_format($remaining, 0, ',', '.').' bibit. Kurangi jumlah paket atau pilih paket yang lebih kecil.',
                 ]);
             }
 
@@ -178,9 +186,9 @@ class DonaturController extends Controller
                 'kode_pesanan' => $kodePesanan,
                 'donatur_id' => $request->user()->id,
                 'proyek_id' => $proyek->id,
-                'jumlah_bibit' => $package['trees'],
-                'harga_per_bibit' => intdiv($package['price'], $package['trees']),
-                'total_bayar' => $package['price'],
+                'jumlah_bibit' => $treeCount,
+                'harga_per_bibit' => intdiv($totalPrice, $treeCount),
+                'total_bayar' => $totalPrice,
                 'status' => 'terkonfirmasi',
                 'batas_bayar' => now()->addDay(),
                 'dikonfirmasi_pada' => now(),
@@ -190,7 +198,7 @@ class DonaturController extends Controller
                 'metode' => $method,
                 'penyedia' => $provider,
                 'referensi_penyedia' => 'SIM-'.$order->kode_pesanan,
-                'jumlah' => $package['price'],
+                'jumlah' => $totalPrice,
                 'status' => 'berhasil',
                 'dibayar_pada' => now(),
                 'data_respons_gateway' => [
@@ -199,12 +207,13 @@ class DonaturController extends Controller
                     'channel_label' => $methodLabel,
                     'sumber' => $source,
                     'paket' => $package['key'],
-                    'jumlah_bibit' => $package['trees'],
-                    'alokasi' => AdoptionPackage::allocation($package['price']),
+                    'kuantitas' => $quantity,
+                    'jumlah_bibit' => $treeCount,
+                    'alokasi' => AdoptionPackage::allocation($totalPrice),
                 ],
             ]);
 
-            $lockedProyek->increment('bibit_dipesan', $package['trees']);
+            $lockedProyek->increment('bibit_dipesan', $treeCount);
             $lockedProyek->refresh();
 
             if ((int) $lockedProyek->bibit_dipesan >= (int) $lockedProyek->kuota_bibit) {
@@ -222,9 +231,10 @@ class DonaturController extends Controller
             ->with('payment_success', [
                 'kode_pesanan' => $order->kode_pesanan,
                 'package' => $package['name'],
-                'trees' => $package['trees'],
-                'total' => $package['price'],
-                'allocation' => AdoptionPackage::allocation($package['price']),
+                'quantity' => $quantity,
+                'trees' => $treeCount,
+                'total' => $totalPrice,
+                'allocation' => AdoptionPackage::allocation($totalPrice),
                 'payment_method' => $methodLabel,
                 'payment_source' => $source,
                 'demo' => true,

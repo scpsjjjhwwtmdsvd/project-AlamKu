@@ -47,6 +47,8 @@
     const checkoutTotals = Array.from(form.querySelectorAll('[data-checkout-total]'));
     const checkoutMethods = Array.from(form.querySelectorAll('[data-checkout-method]'));
     const checkoutSubmitLabel = form.querySelector('[data-checkout-submit-label]');
+    const checkoutQuantities = Array.from(form.querySelectorAll('[data-checkout-quantity]'));
+    const quantitySelect = form.querySelector('[data-adopt-quantity]');
     const previewBank = form.querySelector('[data-preview-bank]');
     const previewRekening = form.querySelector('[data-preview-rekening]');
     const previewWallet = form.querySelector('[data-preview-wallet]');
@@ -84,6 +86,40 @@
         const selected = form.querySelector('input[name="paket"]:checked');
 
         return packages.find((item) => item.key === selected?.value) || packages[0] || null;
+    };
+
+    const quantity = () => {
+        const value = Number(quantitySelect?.value || 1);
+
+        return Number.isFinite(value) && value >= 1 ? Math.floor(value) : 1;
+    };
+
+    const syncQuantityOptions = () => {
+        if (!quantitySelect) {
+            return;
+        }
+
+        const packageItem = selectedPackage();
+
+        if (!packageItem) {
+            return;
+        }
+
+        const remaining = Number(data.remaining || 0);
+        const maxByQuota = packageItem.trees > 0 ? Math.floor(remaining / packageItem.trees) : 0;
+        const max = Math.max(1, Math.min(Number(data.max_quantity) || 10, maxByQuota || 1));
+        const current = quantity();
+
+        quantitySelect.innerHTML = '';
+
+        for (let i = 1; i <= max; i += 1) {
+            const option = document.createElement('option');
+            option.value = String(i);
+            option.textContent = i + ' paket';
+            quantitySelect.append(option);
+        }
+
+        quantitySelect.value = String(Math.min(current, max));
     };
 
     const selectedMethod = () => form.querySelector('input[name="metode"]:checked');
@@ -198,15 +234,19 @@
             return;
         }
 
+        const qty = quantity();
+        const totalPrice = packageItem.price * qty;
+        const totalTrees = packageItem.trees * qty;
+
         if (totalOutput) {
-            totalOutput.textContent = format(packageItem.price);
+            totalOutput.textContent = format(totalPrice);
         }
 
         if (fundTotal) {
-            fundTotal.textContent = format(packageItem.price);
+            fundTotal.textContent = format(totalPrice);
         }
 
-        const amounts = allocationAmounts(packageItem.price);
+        const amounts = allocationAmounts(totalPrice);
 
         fundRows.forEach((row, index) => {
             const amount = row.querySelector('[data-fund-amount]');
@@ -217,27 +257,31 @@
         });
 
         if (submitLabel) {
-            submitLabel.textContent = 'Bayar ' + format(packageItem.price);
+            submitLabel.textContent = 'Bayar ' + format(totalPrice);
         }
 
         checkoutPackages.forEach((element) => {
             element.textContent = packageItem.name;
         });
 
+        checkoutQuantities.forEach((element) => {
+            element.textContent = '\u00d7 ' + qty;
+        });
+
         checkoutTrees.forEach((element) => {
-            element.textContent = formatTrees(packageItem.trees);
+            element.textContent = formatTrees(totalTrees);
         });
 
         checkoutTotals.forEach((element) => {
-            element.textContent = format(packageItem.price);
+            element.textContent = format(totalPrice);
         });
 
         if (checkoutSubmitLabel) {
-            checkoutSubmitLabel.textContent = 'Konfirmasi & bayar ' + format(packageItem.price);
+            checkoutSubmitLabel.textContent = 'Konfirmasi & bayar ' + format(totalPrice);
         }
 
         if (overlaySummary) {
-            overlaySummary.textContent = `${packageItem.name} · ${formatTrees(packageItem.trees)} · ${format(packageItem.price)}`;
+            overlaySummary.textContent = `${packageItem.name} \u00d7 ${qty} \u00b7 ${formatTrees(totalTrees)} \u00b7 ${format(totalPrice)}`;
         }
 
         syncPreview();
@@ -281,6 +325,7 @@
             return;
         }
 
+        syncQuantityOptions();
         render();
         syncMethod();
 
@@ -335,6 +380,7 @@
         }
 
         form.removeAttribute('aria-busy');
+        syncQuantityOptions();
         render();
         syncMethod();
         showStep(1);
@@ -385,6 +431,11 @@
 
     form.addEventListener('change', (event) => {
         if (event.target instanceof Element && event.target.matches('input[name="paket"]')) {
+            syncQuantityOptions();
+            render();
+        }
+
+        if (event.target === quantitySelect) {
             render();
         }
     });
@@ -443,7 +494,10 @@
             const packageItem = selectedPackage();
 
             if (packageItem) {
-                overlaySummary.textContent = `${packageItem.name} · ${formatTrees(packageItem.trees)} · ${format(packageItem.price)} · ${methodLabel()}`;
+                const qty = quantity();
+                const totalPrice = packageItem.price * qty;
+                const totalTrees = packageItem.trees * qty;
+                overlaySummary.textContent = `${packageItem.name} \u00d7 ${qty} \u00b7 ${formatTrees(totalTrees)} \u00b7 ${format(totalPrice)} \u00b7 ${methodLabel()}`;
             }
         }
 
@@ -468,6 +522,7 @@
         }
     });
 
+    syncQuantityOptions();
     render();
     syncMethod();
     showStep(1);
