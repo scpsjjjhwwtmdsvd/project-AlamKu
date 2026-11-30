@@ -49,6 +49,17 @@
     const checkoutSubmitLabel = form.querySelector('[data-checkout-submit-label]');
     const checkoutQuantities = Array.from(form.querySelectorAll('[data-checkout-quantity]'));
     const quantitySelect = form.querySelector('[data-adopt-quantity]');
+    const modeInputs = Array.from(form.querySelectorAll('input[name="mode"]'));
+    const packageInputs = Array.from(form.querySelectorAll('input[name="paket"]'));
+    const packagePanel = form.querySelector('[data-adopt-package-panel]');
+    const nominalPanel = form.querySelector('[data-adopt-nominal-panel]');
+    const nominalInput = form.querySelector('[data-adopt-nominal]');
+    const customTreesOutput = form.querySelector('[data-adopt-custom-trees]');
+    const customRemainderOutput = form.querySelector('[data-adopt-custom-remainder]');
+    const checkoutRemainderRow = form.querySelector('[data-checkout-remainder-row]');
+    const checkoutRemainder = form.querySelector('[data-checkout-remainder]');
+    const pricePerTree = Number(packages[0]?.price_per_tree || 0);
+    const minTransaction = Number(data.min_transaction || 50000);
     const previewBank = form.querySelector('[data-preview-bank]');
     const previewRekening = form.querySelector('[data-preview-rekening]');
     const previewWallet = form.querySelector('[data-preview-wallet]');
@@ -94,8 +105,76 @@
         return Number.isFinite(value) && value >= 1 ? Math.floor(value) : 1;
     };
 
+    const mode = () => form.querySelector('input[name="mode"]:checked')?.value || 'paket';
+
+    const isNominal = () => mode() === 'nominal';
+
+    const nominalAmount = () => Math.max(0, Math.floor(Number(nominalInput?.value || 0)));
+
+    const customSelection = () => {
+        const amount = nominalAmount();
+        const trees = pricePerTree > 0 ? Math.floor(amount / pricePerTree) : 0;
+
+        return { amount, trees, remainder: amount - trees * pricePerTree };
+    };
+
+    const validateNominal = () => {
+        if (!nominalInput || !isNominal()) {
+            nominalInput?.setCustomValidity('');
+
+            return true;
+        }
+
+        const { amount, trees } = customSelection();
+        const remaining = Number(data.remaining || 0);
+        let message = '';
+
+        if (!amount) {
+            message = 'Masukkan nominal donasi.';
+        } else if (amount < minTransaction) {
+            message = 'Nominal minimal ' + format(minTransaction) + '.';
+        } else if (trees < 1) {
+            message = 'Nominal belum cukup untuk satu bibit.';
+        } else if (trees > remaining) {
+            message = 'Sisa kuota hanya ' + formatTrees(remaining) + '.';
+        }
+
+        nominalInput.setCustomValidity(message);
+
+        return message === '';
+    };
+
+    const syncMode = () => {
+        const nominal = isNominal();
+
+        if (packagePanel) {
+            packagePanel.hidden = nominal;
+        }
+
+        if (nominalPanel) {
+            nominalPanel.hidden = !nominal;
+        }
+
+        packageInputs.forEach((input) => {
+            input.disabled = nominal || input.dataset.unavailable === '1';
+        });
+
+        if (quantitySelect) {
+            quantitySelect.disabled = nominal;
+        }
+
+        if (nominalInput) {
+            nominalInput.disabled = !nominal;
+            nominalInput.required = nominal;
+        }
+
+        if (!nominal) {
+            nominalInput?.setCustomValidity('');
+        }
+    };
+
     const syncQuantityOptions = () => {
-        if (!quantitySelect) {
+        if (!quantitySelect || isNominal()) {
             return;
         }
 
@@ -229,14 +308,47 @@
 
     const render = () => {
         const packageItem = selectedPackage();
+        const nominal = isNominal();
 
-        if (!packageItem) {
+        if (!packageItem && !nominal) {
             return;
         }
 
-        const qty = quantity();
-        const totalPrice = packageItem.price * qty;
-        const totalTrees = packageItem.trees * qty;
+        let qty = 1;
+        let packageName = packageItem?.name || 'Nominal sendiri';
+        let totalPrice = 0;
+        let totalTrees = 0;
+        let remainder = 0;
+
+        if (nominal) {
+            const custom = customSelection();
+            totalPrice = custom.amount;
+            totalTrees = custom.trees;
+            remainder = custom.remainder;
+            packageName = 'Nominal sendiri';
+        } else if (packageItem) {
+            qty = quantity();
+            totalPrice = packageItem.price * qty;
+            totalTrees = packageItem.trees * qty;
+        }
+
+        if (customTreesOutput) {
+            customTreesOutput.textContent = currency.format(totalTrees);
+        }
+
+        if (customRemainderOutput) {
+            customRemainderOutput.hidden = !nominal || remainder <= 0;
+            customRemainderOutput.textContent =
+                remainder > 0 ? 'Sisa ' + format(remainder) + ' untuk dukungan operasional' : '';
+        }
+
+        if (checkoutRemainderRow) {
+            checkoutRemainderRow.hidden = remainder <= 0;
+        }
+
+        if (checkoutRemainder) {
+            checkoutRemainder.textContent = format(remainder);
+        }
 
         if (totalOutput) {
             totalOutput.textContent = format(totalPrice);
@@ -261,10 +373,11 @@
         }
 
         checkoutPackages.forEach((element) => {
-            element.textContent = packageItem.name;
+            element.textContent = packageName;
         });
 
         checkoutQuantities.forEach((element) => {
+            element.hidden = nominal;
             element.textContent = '\u00d7 ' + qty;
         });
 
@@ -281,7 +394,9 @@
         }
 
         if (overlaySummary) {
-            overlaySummary.textContent = `${packageItem.name} \u00d7 ${qty} \u00b7 ${formatTrees(totalTrees)} \u00b7 ${format(totalPrice)}`;
+            overlaySummary.textContent = nominal
+                ? `${packageName} \u00b7 ${formatTrees(totalTrees)} \u00b7 ${format(totalPrice)}${remainder > 0 ? ' \u00b7 sisa ' + format(remainder) : ''}`
+                : `${packageName} \u00d7 ${qty} \u00b7 ${formatTrees(totalTrees)} \u00b7 ${format(totalPrice)}`;
         }
 
         syncPreview();
@@ -325,6 +440,7 @@
             return;
         }
 
+        syncMode();
         syncQuantityOptions();
         render();
         syncMethod();
@@ -380,6 +496,7 @@
         }
 
         form.removeAttribute('aria-busy');
+        syncMode();
         syncQuantityOptions();
         render();
         syncMethod();
@@ -398,6 +515,10 @@
     nextButtons.forEach((button) => {
         button.addEventListener('click', () => {
             const target = Number(button.dataset.checkoutNext);
+
+            if (currentStep === 1 && !validateNominal()) {
+                return;
+            }
 
             if (currentStep === 2 && target === 3 && !validateActiveFields()) {
                 return;
@@ -430,6 +551,14 @@
     });
 
     form.addEventListener('change', (event) => {
+        if (event.target instanceof Element && event.target.matches('input[name="mode"]')) {
+            syncMode();
+            syncQuantityOptions();
+            render();
+
+            return;
+        }
+
         if (event.target instanceof Element && event.target.matches('input[name="paket"]')) {
             syncQuantityOptions();
             render();
@@ -449,6 +578,11 @@
             }
         }
 
+        if (event.target === nominalInput) {
+            validateNominal();
+            render();
+        }
+
         if (event.target instanceof Element && event.target.matches('[data-pay-field]')) {
             syncPreview();
         }
@@ -463,7 +597,10 @@
 
         if (currentStep === 1) {
             event.preventDefault();
-            showStep(2);
+
+            if (validateNominal()) {
+                showStep(2);
+            }
 
             return;
         }
@@ -478,7 +615,7 @@
             return;
         }
 
-        if (!form.checkValidity()) {
+        if (!validateNominal() || !form.checkValidity()) {
             return;
         }
 
@@ -491,13 +628,18 @@
         }
 
         if (overlaySummary) {
-            const packageItem = selectedPackage();
+            if (isNominal()) {
+                const custom = customSelection();
+                overlaySummary.textContent = `Nominal sendiri \u00b7 ${formatTrees(custom.trees)} \u00b7 ${format(custom.amount)}${custom.remainder > 0 ? ' \u00b7 sisa ' + format(custom.remainder) : ''} \u00b7 ${methodLabel()}`;
+            } else {
+                const packageItem = selectedPackage();
 
-            if (packageItem) {
-                const qty = quantity();
-                const totalPrice = packageItem.price * qty;
-                const totalTrees = packageItem.trees * qty;
-                overlaySummary.textContent = `${packageItem.name} \u00d7 ${qty} \u00b7 ${formatTrees(totalTrees)} \u00b7 ${format(totalPrice)} \u00b7 ${methodLabel()}`;
+                if (packageItem) {
+                    const qty = quantity();
+                    const totalPrice = packageItem.price * qty;
+                    const totalTrees = packageItem.trees * qty;
+                    overlaySummary.textContent = `${packageItem.name} \u00d7 ${qty} \u00b7 ${formatTrees(totalTrees)} \u00b7 ${format(totalPrice)} \u00b7 ${methodLabel()}`;
+                }
             }
         }
 
@@ -522,6 +664,7 @@
         }
     });
 
+    syncMode();
     syncQuantityOptions();
     render();
     syncMethod();

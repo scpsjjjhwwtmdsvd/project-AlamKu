@@ -148,6 +148,21 @@
                             >
                                 @csrf
 
+                                <div class="adopt-mode" role="radiogroup" aria-label="Jenis adopsi">
+                                    <label class="adopt-mode-option">
+                                        <input type="radio" name="mode" value="paket" @checked(old('mode', 'paket') === 'paket')>
+                                        <span>Pilih paket</span>
+                                    </label>
+                                    <label class="adopt-mode-option">
+                                        <input type="radio" name="mode" value="nominal" @checked(old('mode') === 'nominal')>
+                                        <span>Nominal sendiri</span>
+                                    </label>
+                                </div>
+                                @error('mode')
+                                    <div class="error">{{ $message }}</div>
+                                @enderror
+
+                                <div data-adopt-package-panel @if (old('mode') === 'nominal') hidden @endif>
                                 <fieldset class="package-group">
                                     <legend>Pilih paket adopsi</legend>
                                     <div class="package-list">
@@ -158,6 +173,7 @@
                                                     name="paket"
                                                     value="{{ $package['key'] }}"
                                                     required
+                                                    data-unavailable="{{ $package['available'] ? '0' : '1' }}"
                                                     @checked($package['key'] === $selectedPackage)
                                                     @disabled(! $package['available'])
                                                 >
@@ -196,6 +212,36 @@
                                     @error('kuantitas')
                                         <div class="error">{{ $message }}</div>
                                     @enderror
+                                </div>
+                                </div>
+
+                                <div class="adopt-custom" data-adopt-nominal-panel @if (old('mode', 'paket') !== 'nominal') hidden @endif>
+                                    <div class="form-group">
+                                        <label for="nominal">Nominal donasi (Rp)</label>
+                                        <input
+                                            id="nominal"
+                                            type="number"
+                                            name="nominal"
+                                            min="{{ \App\Support\AdoptionPackage::MINIMUM_TRANSACTION }}"
+                                            step="1000"
+                                            value="{{ old('nominal') }}"
+                                            placeholder="Contoh: 750000"
+                                            data-adopt-nominal
+                                        >
+                                        <small>
+                                            Minimal Rp {{ number_format(\App\Support\AdoptionPackage::MINIMUM_TRANSACTION, 0, ',', '.') }}.
+                                            Bibit dihitung otomatis dari biaya
+                                            Rp {{ number_format($packages[$selectedPackage]['price_per_tree'], 0, ',', '.') }}/bibit.
+                                            Sisa nominal masuk dukungan operasional.
+                                        </small>
+                                        @error('nominal')
+                                            <div class="error">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    <div class="adopt-custom-preview" aria-live="polite">
+                                        <span>Setara <strong data-adopt-custom-trees>0</strong> bibit</span>
+                                        <span data-adopt-custom-remainder hidden></span>
+                                    </div>
                                 </div>
 
                                 <div class="adopt-total">
@@ -292,6 +338,7 @@
                                                     <div><dt>Paket</dt><dd><span data-checkout-package>{{ $packages[$selectedPackage]['name'] }}</span> <span data-checkout-quantity>&times; {{ (int) old('kuantitas', 1) }}</span> &middot; <span data-checkout-trees>{{ number_format($packages[$selectedPackage]['trees'], 0, ',', '.') }} bibit</span></dd></div>
                                                     <div><dt>Metode</dt><dd data-checkout-method>{{ \App\Support\PaymentMethod::label(old('metode', 'qris')) }}</dd></div>
                                                     <div><dt>Total</dt><dd><strong data-checkout-total>Rp {{ number_format($packages[$selectedPackage]['price'], 0, ',', '.') }}</strong></dd></div>
+                                                    <div data-checkout-remainder-row hidden><dt>Sisa dukungan</dt><dd><span data-checkout-remainder></span></dd></div>
                                                 </dl>
 
                                                 <div class="pay-detail" data-pay-detail="qris">
