@@ -309,4 +309,79 @@ class RoleSeparationTest extends TestCase
             'jumlah_bibit' => 2,
         ]);
     }
+
+    public function test_adoption_price_follows_project_cost_per_tree(): void
+    {
+        $donatur = $this->user('donatur@alamku.test');
+
+        $project = Proyek::query()
+            ->where('status', 'aktif')
+            ->where('biaya_per_bibit', 25000)
+            ->whereColumn('bibit_dipesan', '<', 'kuota_bibit')
+            ->firstOrFail();
+
+        $this->actingAs($donatur)->post(route('program.adopt', $project), [
+            'paket' => 'growth',
+            'metode' => 'qris',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('pesanan_adopsi', [
+            'donatur_id' => $donatur->id,
+            'proyek_id' => $project->id,
+            'jumlah_bibit' => 5,
+            'harga_per_bibit' => 25000,
+            'total_bayar' => 125000,
+        ]);
+    }
+
+    public function test_adoption_quantity_multiplies_trees_and_total(): void
+    {
+        $donatur = $this->user('donatur@alamku.test');
+
+        $project = Proyek::query()
+            ->where('status', 'aktif')
+            ->where('biaya_per_bibit', 25000)
+            ->whereColumn('bibit_dipesan', '<', 'kuota_bibit')
+            ->firstOrFail();
+
+        $this->actingAs($donatur)->post(route('program.adopt', $project), [
+            'paket' => 'starter',
+            'kuantitas' => 3,
+            'metode' => 'qris',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('pesanan_adopsi', [
+            'donatur_id' => $donatur->id,
+            'proyek_id' => $project->id,
+            'jumlah_bibit' => 6,
+            'harga_per_bibit' => 25000,
+            'total_bayar' => 150000,
+        ]);
+    }
+
+    public function test_adoption_quantity_above_remaining_quota_is_rejected(): void
+    {
+        $donatur = $this->user('donatur@alamku.test');
+
+        $project = Proyek::query()
+            ->where('status', 'aktif')
+            ->whereColumn('bibit_dipesan', '<', 'kuota_bibit')
+            ->firstOrFail();
+
+        $project->forceFill(['bibit_dipesan' => $project->kuota_bibit - 2])->save();
+
+        $response = $this->actingAs($donatur)->post(route('program.adopt', $project), [
+            'paket' => 'starter',
+            'kuantitas' => 2,
+            'metode' => 'qris',
+        ]);
+
+        $response->assertSessionHasErrors('paket');
+
+        $this->assertDatabaseMissing('pesanan_adopsi', [
+            'donatur_id' => $donatur->id,
+            'proyek_id' => $project->id,
+            'jumlah_bibit' => 4,
+        ]);
+    }
 }

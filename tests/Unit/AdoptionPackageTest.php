@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Models\Proyek;
 use App\Support\AdoptionPackage;
 use PHPUnit\Framework\TestCase;
 
@@ -14,6 +15,8 @@ class AdoptionPackageTest extends TestCase
             'growth' => [5, 100000],
             'forest' => [10, 200000],
             'guardian' => [25, 500000],
+            'rimba' => [50, 1000000],
+            'lanskap' => [100, 2000000],
         ];
 
         foreach ($expected as $key => [$trees, $price]) {
@@ -41,5 +44,17 @@ class AdoptionPackageTest extends TestCase
 
             $this->assertSame($package['price'], array_sum(array_column($packageAllocation, 'amount')));
         }
+    }
+
+    public function test_project_prices_follow_the_project_cost_per_tree(): void
+    {
+        $project = new Proyek(['biaya_per_bibit' => 30000]);
+        $packages = AdoptionPackage::allForProject($project);
+
+        $this->assertSame(150000, $packages['growth']['price']);
+        $this->assertSame(30000, $packages['growth']['price_per_tree']);
+        $this->assertSame(60000, $packages['starter']['price']);
+        $this->assertSame(50, $packages['rimba']['trees']);
+        $this->assertSame(100, $packages['lanskap']['trees']);
     }
 }

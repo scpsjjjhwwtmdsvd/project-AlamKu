@@ -73,7 +73,7 @@ class ProgramController extends Controller
             ->take(3)
             ->get();
 
-        $packages = AdoptionPackage::all();
+        $packages = AdoptionPackage::allForProject($proyek);
 
         foreach ($packages as $key => $package) {
             $packages[$key]['available'] = $package['trees'] <= $remaining;
@@ -95,6 +95,8 @@ class ProgramController extends Controller
             'packages' => array_values($packages),
             'allocations' => AdoptionPackage::allocationRules(),
             'default' => $defaultPackage['key'],
+            'remaining' => $remaining,
+            'max_quantity' => 10,
         ];
 
         return view('program.show', compact(

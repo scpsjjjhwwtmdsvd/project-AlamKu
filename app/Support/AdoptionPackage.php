@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\Proyek;
+
 final class AdoptionPackage
 {
     /**
@@ -10,15 +12,22 @@ final class AdoptionPackage
     public const MINIMUM_TRANSACTION = 50000;
 
     /**
-     * Paket adopsi bibit dengan jumlah dan harga tetap.
-     *
-     * @var array<string, array{name: string, trees: int, price: int}>
+     * Harga per bibit bawaan bila proyek belum mengisi biaya_per_bibit.
      */
-    private const PACKAGES = [
-        'starter' => ['name' => 'Starter', 'trees' => 2, 'price' => 50000],
-        'growth' => ['name' => 'Growth', 'trees' => 5, 'price' => 100000],
-        'forest' => ['name' => 'Forest', 'trees' => 10, 'price' => 200000],
-        'guardian' => ['name' => 'Guardian', 'trees' => 25, 'price' => 500000],
+    public const DEFAULT_PRICE_PER_TREE = 20000;
+
+    /**
+     * Tingkatan paket adopsi. Harga dihitung dari biaya per bibit proyek.
+     *
+     * @var array<string, array{name: string, trees: int}>
+     */
+    private const TIERS = [
+        'starter' => ['name' => 'Starter', 'trees' => 2],
+        'growth' => ['name' => 'Growth', 'trees' => 5],
+        'forest' => ['name' => 'Forest', 'trees' => 10],
+        'guardian' => ['name' => 'Guardian', 'trees' => 25],
+        'rimba' => ['name' => 'Rimba', 'trees' => 50],
+        'lanskap' => ['name' => 'Lanskap', 'trees' => 100],
     ];
 
     /**
@@ -35,39 +44,57 @@ final class AdoptionPackage
     ];
 
     /**
-     * @return array<string, array{key: string, name: string, trees: int, price: int}>
+     * @return array<string, array{key: string, name: string, trees: int, price: int, price_per_tree: int}>
      */
-    public static function all(): array
+    public static function all(?int $pricePerTree = null): array
     {
-        $packages = [];
-
-        foreach (self::PACKAGES as $key => $package) {
-            $packages[$key] = ['key' => $key] + $package;
-        }
-
-        return $packages;
+        return self::build($pricePerTree ?? self::DEFAULT_PRICE_PER_TREE);
     }
 
     /**
-     * @return array{key: string, name: string, trees: int, price: int}|null
+     * Paket dengan harga mengikuti biaya per bibit proyek.
+     *
+     * @return array<string, array{key: string, name: string, trees: int, price: int, price_per_tree: int}>
+     */
+    public static function allForProject(Proyek $project): array
+    {
+        return self::build(self::priceForProject($project));
+    }
+
+    /**
+     * @return array{key: string, name: string, trees: int, price: int, price_per_tree: int}|null
      */
     public static function find(?string $key): ?array
     {
-        if ($key === null || ! isset(self::PACKAGES[$key])) {
-            return null;
-        }
+        return self::build(self::DEFAULT_PRICE_PER_TREE)[$key] ?? null;
+    }
 
-        return ['key' => $key] + self::PACKAGES[$key];
+    /**
+     * @return array{key: string, name: string, trees: int, price: int, price_per_tree: int}|null
+     */
+    public static function findForProject(?string $key, Proyek $project): ?array
+    {
+        return self::build(self::priceForProject($project))[$key] ?? null;
+    }
+
+    /**
+     * Harga per bibit yang dipakai sebuah proyek.
+     */
+    public static function priceForProject(Proyek $project): int
+    {
+        $price = (int) $project->biaya_per_bibit;
+
+        return $price > 0 ? $price : self::DEFAULT_PRICE_PER_TREE;
     }
 
     /**
      * Cocokkan jumlah bibit dan nominal untuk mengenali paket dari pesanan lama.
      *
-     * @return array{key: string, name: string, trees: int, price: int}|null
+     * @return array{key: string, name: string, trees: int, price: int, price_per_tree: int}|null
      */
     public static function match(int $trees, int $price): ?array
     {
-        foreach (self::PACKAGES as $key => $package) {
+        foreach (self::all() as $key => $package) {
             if ($package['trees'] === $trees && $package['price'] === $price) {
                 return ['key' => $key] + $package;
             }
@@ -106,5 +133,28 @@ final class AdoptionPackage
         }
 
         return $allocation;
+    }
+
+    /**
+     * @return array<string, array{key: string, name: string, trees: int, price: int, price_per_tree: int}>
+     */
+    private static function build(int $pricePerTree): array
+    {
+        $pricePerTree = max(1, $pricePerTree);
+        $packages = [];
+
+        foreach (self::TIERS as $key => $tier) {
+            $price = max(self::MINIMUM_TRANSACTION, $tier['trees'] * $pricePerTree);
+
+            $packages[$key] = [
+                'key' => $key,
+                'name' => $tier['name'],
+                'trees' => $tier['trees'],
+                'price' => $price,
+                'price_per_tree' => $pricePerTree,
+            ];
+        }
+
+        return $packages;
     }
 }
