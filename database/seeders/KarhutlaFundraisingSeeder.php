@@ -205,6 +205,7 @@ class KarhutlaFundraisingSeeder extends Seeder
                     'jenis_pohon_id' => $jenis->id,
                     'bibit_dipesan' => 0,
                     'status' => 'aktif',
+                    'tipe_program' => 'karhutla',
                 ]
             );
         }

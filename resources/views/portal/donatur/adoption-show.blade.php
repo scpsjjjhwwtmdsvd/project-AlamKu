@@ -15,9 +15,13 @@
             ?? \App\Support\AdoptionPackage::match((int) $order->jumlah_bibit, (int) $order->total_bayar);
         $packageQuantity = (int) ($paymentMeta['kuantitas'] ?? 1);
         $isNominal = ($paymentMeta['mode'] ?? 'paket') === 'nominal';
-        $packageName = $isNominal ? 'Nominal sendiri' : ($package['name'] ?? 'Adopsi bibit');
+        $isKarhutla = ($paymentMeta['tipe'] ?? 'konservasi') === 'karhutla';
+        $operasional = (bool) ($paymentMeta['operasional'] ?? false);
+        $packageName = $operasional
+            ? 'Donasi relawan'
+            : ($isNominal ? 'Nominal sendiri' : ($package['name'] ?? 'Adopsi bibit'));
         $remainder = (int) ($paymentMeta['sisa'] ?? 0);
-        $allocation = \App\Support\AdoptionPackage::allocation((int) $order->total_bayar);
+        $allocation = \App\Support\AdoptionPackage::allocation((int) $order->total_bayar, $isKarhutla ? 'karhutla' : null);
         $paymentMethod = $paymentMeta['channel_label'] ?? \App\Support\PaymentMethod::label($payment?->metode);
         $paymentSource = $paymentMeta['sumber'] ?? $payment?->penyedia;
     @endphp
@@ -108,11 +112,14 @@
                         <tr><th>Patokan lokasi</th><td>{{ $project?->lokasiHutan?->deskripsi ?? '-' }}</td></tr>
                         <tr><th>Kelompok tani</th><td>{{ $project?->kelompokTani?->nama_kelompok ?? '-' }}</td></tr>
                         <tr><th>Jenis pohon</th><td>{{ $project?->jenisPohon?->nama_lokal ?? '-' }}</td></tr>
-                        <tr><th>Jumlah bibit</th><td>{{ number_format($order->jumlah_bibit, 0, ',', '.') }} bibit</td></tr>
+                        <tr><th>Jumlah bibit</th><td>{{ $order->jumlah_bibit > 0 ? number_format($order->jumlah_bibit, 0, ',', '.').' bibit' : 'Donasi operasional' }}</td></tr>
                         <tr><th>Paket</th><td>{{ $packageName }}{{ ! $isNominal && $packageQuantity > 1 ? ' × '.$packageQuantity : '' }}</td></tr>
-                        <tr><th>Harga per bibit (setara)</th><td>Rp {{ number_format($order->harga_per_bibit, 0, ',', '.') }}</td></tr>
+                        <tr><th>Harga per bibit (setara)</th><td>{{ $order->jumlah_bibit > 0 ? 'Rp '.number_format($order->harga_per_bibit, 0, ',', '.') : '-' }}</td></tr>
                         <tr><th>Total bayar</th><td><strong>Rp {{ number_format($order->total_bayar, 0, ',', '.') }}</strong></td></tr>
-                        @if ($remainder > 0)
+                        @if ($operasional)
+                            <tr><th>Sifat donasi</th><td>Seluruhnya untuk operasional relawan (tanpa bibit)</td></tr>
+                        @endif
+                        @if ($remainder > 0 && ! $operasional)
                             <tr><th>Sisa dukungan</th><td>Rp {{ number_format($remainder, 0, ',', '.') }} <small>untuk dukungan operasional</small></td></tr>
                         @endif
                         @if ($paymentMethod)

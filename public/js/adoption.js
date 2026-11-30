@@ -56,10 +56,13 @@
     const nominalInput = form.querySelector('[data-adopt-nominal]');
     const customTreesOutput = form.querySelector('[data-adopt-custom-trees]');
     const customRemainderOutput = form.querySelector('[data-adopt-custom-remainder]');
+    const customOperasionalOutput = form.querySelector('[data-adopt-custom-operasional]');
+    const operasionalInput = form.querySelector('[data-adopt-operasional]');
     const checkoutRemainderRow = form.querySelector('[data-checkout-remainder-row]');
     const checkoutRemainder = form.querySelector('[data-checkout-remainder]');
     const pricePerTree = Number(packages[0]?.price_per_tree || 0);
     const minTransaction = Number(data.min_transaction || 50000);
+    const isKarhutla = !!data.karhutla;
     const previewBank = form.querySelector('[data-preview-bank]');
     const previewRekening = form.querySelector('[data-preview-rekening]');
     const previewWallet = form.querySelector('[data-preview-wallet]');
@@ -105,17 +108,34 @@
         return Number.isFinite(value) && value >= 1 ? Math.floor(value) : 1;
     };
 
-    const mode = () => form.querySelector('input[name="mode"]:checked')?.value || 'paket';
+    const mode = () => {
+        const checked = form.querySelector('input[name="mode"]:checked');
+
+        if (checked) {
+            return checked.value;
+        }
+
+        const hidden = form.querySelector('input[name="mode"][type="hidden"]');
+
+        return hidden?.value || (isKarhutla ? 'nominal' : 'paket');
+    };
 
     const isNominal = () => mode() === 'nominal';
+
+    const operational = () => isKarhutla && operasionalInput?.checked === true;
 
     const nominalAmount = () => Math.max(0, Math.floor(Number(nominalInput?.value || 0)));
 
     const customSelection = () => {
         const amount = nominalAmount();
+
+        if (operational()) {
+            return { amount, trees: 0, remainder: 0, operational: true };
+        }
+
         const trees = pricePerTree > 0 ? Math.floor(amount / pricePerTree) : 0;
 
-        return { amount, trees, remainder: amount - trees * pricePerTree };
+        return { amount, trees, remainder: amount - trees * pricePerTree, operational: false };
     };
 
     const validateNominal = () => {
@@ -133,9 +153,9 @@
             message = 'Masukkan nominal donasi.';
         } else if (amount < minTransaction) {
             message = 'Nominal minimal ' + format(minTransaction) + '.';
-        } else if (trees < 1) {
+        } else if (!operational() && trees < 1) {
             message = 'Nominal belum cukup untuk satu bibit.';
-        } else if (trees > remaining) {
+        } else if (!operational() && trees > remaining) {
             message = 'Sisa kuota hanya ' + formatTrees(remaining) + '.';
         }
 
@@ -319,13 +339,15 @@
         let totalPrice = 0;
         let totalTrees = 0;
         let remainder = 0;
+        let operational = false;
 
         if (nominal) {
             const custom = customSelection();
             totalPrice = custom.amount;
             totalTrees = custom.trees;
             remainder = custom.remainder;
-            packageName = 'Nominal sendiri';
+            operational = custom.operational;
+            packageName = operational ? 'Donasi relawan' : 'Nominal sendiri';
         } else if (packageItem) {
             qty = quantity();
             totalPrice = packageItem.price * qty;
@@ -340,6 +362,14 @@
             customRemainderOutput.hidden = !nominal || remainder <= 0;
             customRemainderOutput.textContent =
                 remainder > 0 ? 'Sisa ' + format(remainder) + ' untuk dukungan operasional' : '';
+        }
+
+        if (customOperasionalOutput) {
+            const op = nominal && operational;
+            customOperasionalOutput.hidden = !op;
+            customOperasionalOutput.textContent = op
+                ? 'Seluruh dana untuk operasional relawan (tidak dihitung bibit).'
+                : '';
         }
 
         if (checkoutRemainderRow) {
@@ -395,7 +425,9 @@
 
         if (overlaySummary) {
             overlaySummary.textContent = nominal
-                ? `${packageName} \u00b7 ${formatTrees(totalTrees)} \u00b7 ${format(totalPrice)}${remainder > 0 ? ' \u00b7 sisa ' + format(remainder) : ''}`
+                ? operational
+                    ? `Donasi relawan \u00b7 Operasional relawan \u00b7 ${format(totalPrice)}`
+                    : `${packageName} \u00b7 ${formatTrees(totalTrees)} \u00b7 ${format(totalPrice)}${remainder > 0 ? ' \u00b7 sisa ' + format(remainder) : ''}`
                 : `${packageName} \u00d7 ${qty} \u00b7 ${formatTrees(totalTrees)} \u00b7 ${format(totalPrice)}`;
         }
 
@@ -559,6 +591,13 @@
             return;
         }
 
+        if (event.target === operasionalInput) {
+            validateNominal();
+            render();
+
+            return;
+        }
+
         if (event.target instanceof Element && event.target.matches('input[name="paket"]')) {
             syncQuantityOptions();
             render();
@@ -630,7 +669,9 @@
         if (overlaySummary) {
             if (isNominal()) {
                 const custom = customSelection();
-                overlaySummary.textContent = `Nominal sendiri \u00b7 ${formatTrees(custom.trees)} \u00b7 ${format(custom.amount)}${custom.remainder > 0 ? ' \u00b7 sisa ' + format(custom.remainder) : ''} \u00b7 ${methodLabel()}`;
+                overlaySummary.textContent = custom.operational
+                    ? `Donasi relawan \u00b7 Operasional relawan \u00b7 ${format(custom.amount)} \u00b7 ${methodLabel()}`
+                    : `Nominal sendiri \u00b7 ${formatTrees(custom.trees)} \u00b7 ${format(custom.amount)}${custom.remainder > 0 ? ' \u00b7 sisa ' + format(custom.remainder) : ''} \u00b7 ${methodLabel()}`;
             } else {
                 const packageItem = selectedPackage();
 

@@ -459,6 +459,16 @@
     color: var(--ink);
 }
 
+.adopt-operasional {
+    margin-top: 8px;
+}
+
+.adopt-operasional span {
+    color: var(--muted);
+    font-size: 9.5px;
+    line-height: 1.5;
+}
+
 .adopt-submit {
     width: 100%;
 }

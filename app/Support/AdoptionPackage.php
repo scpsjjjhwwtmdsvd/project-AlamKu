@@ -31,7 +31,7 @@ final class AdoptionPackage
     ];
 
     /**
-     * Pembagian dana untuk setiap transaksi adopsi.
+     * Pembagian dana konservasi (adopsi bibit).
      *
      * @var array<int, array{label: string, percent: int}>
      */
@@ -39,6 +39,19 @@ final class AdoptionPackage
         ['label' => 'Bibit dan penanaman', 'percent' => 50],
         ['label' => 'Pemeliharaan pohon', 'percent' => 20],
         ['label' => 'Operasional mitra', 'percent' => 15],
+        ['label' => 'Pengembangan website', 'percent' => 10],
+        ['label' => 'Dana cadangan', 'percent' => 5],
+    ];
+
+    /**
+     * Pembagian dana kampanye karhutla — termasuk pos operasional relawan.
+     *
+     * @var array<int, array{label: string, percent: int}>
+     */
+    private const RELIEF_ALLOCATIONS = [
+        ['label' => 'Bibit dan penanaman', 'percent' => 35],
+        ['label' => 'Operasional relawan', 'percent' => 35],
+        ['label' => 'Pemeliharaan pohon', 'percent' => 15],
         ['label' => 'Pengembangan website', 'percent' => 10],
         ['label' => 'Dana cadangan', 'percent' => 5],
     ];
@@ -127,9 +140,9 @@ final class AdoptionPackage
     /**
      * @return array<int, array{label: string, percent: int}>
      */
-    public static function allocationRules(): array
+    public static function allocationRules(?string $type = null): array
     {
-        return self::ALLOCATIONS;
+        return $type === 'karhutla' ? self::RELIEF_ALLOCATIONS : self::ALLOCATIONS;
     }
 
     /**
@@ -138,13 +151,14 @@ final class AdoptionPackage
      *
      * @return array<int, array{label: string, percent: int, amount: int}>
      */
-    public static function allocation(int $total): array
+    public static function allocation(int $total, ?string $type = null): array
     {
+        $items = self::allocationRules($type);
         $allocation = [];
         $allocated = 0;
-        $lastIndex = count(self::ALLOCATIONS) - 1;
+        $lastIndex = count($items) - 1;
 
-        foreach (self::ALLOCATIONS as $index => $item) {
+        foreach ($items as $index => $item) {
             $amount = $index === $lastIndex
                 ? $total - $allocated
                 : (int) round($total * $item['percent'] / 100);
