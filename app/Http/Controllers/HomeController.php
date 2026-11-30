@@ -15,14 +15,20 @@ class HomeController extends Controller
         $stats = [
             ['value' => Proyek::query()->whereIn('status', ['aktif', 'penuh'])->count(), 'label' => 'Program konservasi'],
             ['value' => Pohon::count(), 'label' => 'Pohon terdaftar'],
-            ['value' => PesananAdopsi::count(), 'label' => 'Adopsi pohon'],
-            ['value' => LaporanLapangan::count(), 'label' => 'Laporan lapangan'],
+            // Hanya pesanan yang benar-benar terkonfirmasi, bukan keranjang
+            // menunggu bayar atau pesanan batal.
+            ['value' => PesananAdopsi::query()->where('status', 'terkonfirmasi')->count(), 'label' => 'Adopsi pohon'],
+            // Laporan draf milik mitra tidak boleh dihitung di beranda publik.
+            ['value' => LaporanLapangan::query()
+                ->where('status', 'terverifikasi')
+                ->whereHas('proyek', fn ($query) => $query->whereIn('status', ['aktif', 'penuh', 'selesai']))
+                ->count(), 'label' => 'Laporan terverifikasi'],
         ];
 
         $projects = Proyek::query()
             ->with(['lokasiHutan', 'jenisPohon'])
             ->whereIn('status', ['aktif', 'penuh'])
-            ->where('judul', 'not like', 'Pulihkan Hutan Terbakar%')
+            ->where('tipe_program', '!=', 'karhutla')
             ->latest('id')
             ->take(3)
             ->get();
@@ -30,7 +36,7 @@ class HomeController extends Controller
         $karhutlaProjects = Proyek::query()
             ->with(['lokasiHutan', 'jenisPohon'])
             ->whereIn('status', ['aktif', 'penuh'])
-            ->where('judul', 'like', 'Pulihkan Hutan Terbakar%')
+            ->where('tipe_program', 'karhutla')
             ->latest('id')
             ->get();
 

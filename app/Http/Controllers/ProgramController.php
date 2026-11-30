@@ -20,9 +20,22 @@ class ProgramController extends Controller
             ->whereIn('status', ['aktif', 'penuh'])
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($query) use ($search): void {
-                    $query->where('judul', 'like', '%'.$search.'%')
-                        ->orWhere('deskripsi', 'like', '%'.$search.'%')
-                        ->orWhere('target_ekologi', 'like', '%'.$search.'%');
+                    // Kolom yang dijanjikan placeholder pencarian: nama program,
+                    // jenis pohon, dan lokasi. Sebelumnya hanya judul/deskripsi
+                    // yang dicari, sehingga "mahoni" atau "Bandung" nihil hasil.
+                    $like = '%'.$search.'%';
+
+                    $query->where('judul', 'like', $like)
+                        ->orWhere('deskripsi', 'like', $like)
+                        ->orWhere('target_ekologi', 'like', $like)
+                        ->orWhereHas('jenisPohon', fn ($query) => $query
+                            ->where('nama_lokal', 'like', $like)
+                            ->orWhere('nama_ilmiah', 'like', $like))
+                        ->orWhereHas('lokasiHutan', fn ($query) => $query
+                            ->where('nama_area_konservasi', 'like', $like)
+                            ->orWhere('kabupaten', 'like', $like)
+                            ->orWhere('provinsi', 'like', $like))
+                        ->orWhereHas('kelompokTani', fn ($query) => $query->where('nama_kelompok', 'like', $like));
                 });
             })
             ->latest('id')
@@ -53,7 +66,10 @@ class ProgramController extends Controller
             : 0;
 
         $trees = Pohon::query()->where('proyek_id', $proyek->id)->count();
-        $reports = $proyek->laporanLapangan()->count();
+
+        // Halaman publik hanya boleh menghitung laporan yang sudah diverifikasi,
+        // bukan draf milik mitra.
+        $reports = $proyek->laporanLapangan()->where('status', 'terverifikasi')->count();
 
         $myOrder = null;
 

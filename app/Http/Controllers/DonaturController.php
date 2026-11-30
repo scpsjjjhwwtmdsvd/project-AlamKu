@@ -25,7 +25,9 @@ class DonaturController extends Controller
         $stats = [
             'adoptions' => (clone $orders)->count(),
             'trees' => Pohon::query()->where('donatur_id', $user->id)->count(),
-            'contribution' => (int) (clone $orders)->sum('total_bayar'),
+            // Hanya pesanan terkonfirmasi yang dihitung sebagai kontribusi;
+            // pesanan batal/kedaluwarsa tidak boleh menambah total.
+            'contribution' => (int) (clone $orders)->where('status', 'terkonfirmasi')->sum('total_bayar'),
             'active' => (clone $orders)->whereIn('status', ['menunggu_pembayaran', 'terkonfirmasi'])->count(),
         ];
 
@@ -212,7 +214,12 @@ class DonaturController extends Controller
             default => 'QRIS Simulasi AlamKu',
         };
 
-        $order = DB::transaction(function () use ($request, $proyek, $package, $mode, $quantity, $treeCount, $totalPrice, $remainder, $hargaPerBibit, $isKarhutla, $operasionalSemua, $method, $methodLabel, $provider, $source): PesananAdopsi {
+        // Galat kuota harus menempel pada kolom yang benar-benar tampil.
+        // Pada mode nominal panel paket disembunyikan, sehingga pesan yang
+        // ditempel ke 'paket' tidak akan pernah terlihat donatur.
+        $errorKey = $mode === 'nominal' ? 'nominal' : 'paket';
+
+        $order = DB::transaction(function () use ($request, $proyek, $package, $mode, $quantity, $treeCount, $totalPrice, $remainder, $hargaPerBibit, $isKarhutla, $operasionalSemua, $errorKey, $method, $methodLabel, $provider, $source): PesananAdopsi {
             // Kunci baris proyek agar dua donatur yang membayar bersamaan tidak
             // dapat melampaui kuota bibit.
             $lockedProyek = Proyek::query()->lockForUpdate()->find($proyek->id);
@@ -230,7 +237,7 @@ class DonaturController extends Controller
 
             if (! $statusOk) {
                 throw ValidationException::withMessages([
-                    'paket' => $remaining < 1
+                    $errorKey => $remaining < 1
                         ? 'Program ini sedang tidak menerima adopsi baru.'
                         : 'Sisa kuota program ini hanya '.number_format($remaining, 0, ',', '.').' bibit. Kurangi nominal atau jumlah paket.',
                 ]);
@@ -238,7 +245,7 @@ class DonaturController extends Controller
 
             if ($treeCount > $remaining) {
                 throw ValidationException::withMessages([
-                    'paket' => 'Sisa kuota program ini hanya '.number_format($remaining, 0, ',', '.').' bibit. Kurangi nominal atau jumlah paket.',
+                    $errorKey => 'Sisa kuota program ini hanya '.number_format($remaining, 0, ',', '.').' bibit. Kurangi nominal atau jumlah paket.',
                 ]);
             }
 
