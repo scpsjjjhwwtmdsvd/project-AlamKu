@@ -23,7 +23,7 @@ class User extends Authenticatable
     public const UPDATED_AT = null;
 
     /**
-     * Get the attributes that should be cast.
+     * Atribut yang perlu di-cast.
      *
      * @return array<string, string>
      */

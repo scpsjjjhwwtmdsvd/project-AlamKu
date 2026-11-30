@@ -222,7 +222,8 @@ class RoleSeparationTest extends TestCase
     }
 
     public function test_adoption_requires_m_banking_account_details(): void
-    {        $donatur = $this->user('donatur@alamku.test');
+    {
+        $donatur = $this->user('donatur@alamku.test');
 
         $project = Proyek::query()
             ->where('status', 'aktif')

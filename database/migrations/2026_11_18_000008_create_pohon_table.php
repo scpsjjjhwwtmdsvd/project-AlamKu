@@ -15,26 +15,26 @@ return new class extends Migration
             $table->string('kode_pohon')->unique();
 
             $table->foreignId('pesanan_id')
-                  ->constrained('pesanan_adopsi')
-                  ->restrictOnDelete();
+                ->constrained('pesanan_adopsi')
+                ->restrictOnDelete();
 
             $table->foreignId('donatur_id')
-                  ->constrained('pengguna')
-                  ->restrictOnDelete();
+                ->constrained('pengguna')
+                ->restrictOnDelete();
 
             $table->foreignId('proyek_id')
-                  ->constrained('proyek')
-                  ->restrictOnDelete();
+                ->constrained('proyek')
+                ->restrictOnDelete();
 
             $table->foreignId('jenis_pohon_id')
-                  ->constrained('jenis_pohon')
-                  ->restrictOnDelete();
+                ->constrained('jenis_pohon')
+                ->restrictOnDelete();
 
             $table->enum('status_kesehatan', [
                 'belum_ditanam',
                 'tumbuh_baik',
                 'perlu_penyulaman',
-                'mati'
+                'mati',
             ])->default('belum_ditanam');
 
             $table->decimal('latitude', 10, 7)->nullable();

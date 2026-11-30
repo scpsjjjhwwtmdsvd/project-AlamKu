@@ -95,7 +95,7 @@ abstract class CrudController extends Controller
     {
         $class = $this->modelClass();
 
-        return view('crud.create', $this->formViewData(new $class(), 'Tambah '.$this->pageTitle()));
+        return view('crud.create', $this->formViewData(new $class, 'Tambah '.$this->pageTitle()));
     }
 
     public function store(Request $request): RedirectResponse
@@ -112,7 +112,7 @@ abstract class CrudController extends Controller
         $validated = $this->prepareFileFields($request, $validated, $fields);
 
         $class = $this->modelClass();
-        $item = new $class();
+        $item = new $class;
 
         $this->fillModel($item, $validated, $fields);
         $this->beforeSave($item);
@@ -235,7 +235,7 @@ abstract class CrudController extends Controller
                     $ignore = $item->getKey();
                 } else {
                     $class = $this->modelClass();
-                    $table = (new $class())->getTable();
+                    $table = (new $class)->getTable();
                     $ignore = null;
                 }
 

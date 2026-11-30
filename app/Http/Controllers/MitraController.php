@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\AlokasiDana;
 use App\Models\JenisPohon;
 use App\Models\KelompokTani;
 use App\Models\LaporanLapangan;

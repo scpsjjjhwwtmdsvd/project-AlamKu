@@ -64,7 +64,7 @@ class Pohon extends Model
                 continue;
             }
 
-            $pohon = new static();
+            $pohon = new static;
             $pohon->timestamps = false;
             $pohon->setAttribute('kode_pohon', $kode);
             $pohon->setAttribute('pesanan_id', $order->id);

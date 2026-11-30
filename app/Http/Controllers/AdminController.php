@@ -2,8 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AlokasiDana;
+use App\Models\FotoGeotag;
+use App\Models\JenisPohon;
 use App\Models\KelompokTani;
 use App\Models\LaporanLapangan;
+use App\Models\LogPerubahan;
+use App\Models\LokasiHutan;
+use App\Models\Pembayaran;
 use App\Models\PesananAdopsi;
 use App\Models\Pohon;
 use App\Models\Proyek;
@@ -27,12 +33,12 @@ class AdminController extends Controller
             ['route' => 'pohon.index', 'label' => 'Pohon', 'module' => 'pohon', 'count' => Pohon::query()->count(), 'desc' => 'Pohon terdaftar'],
             ['route' => 'laporan-lapangan.index', 'label' => 'Laporan Lapangan', 'module' => 'laporan', 'count' => LaporanLapangan::query()->count(), 'desc' => 'Verifikasi lapangan'],
             ['route' => 'kelompok-tani.index', 'label' => 'Kelompok Tani', 'module' => 'kelompok-tani', 'count' => KelompokTani::query()->count(), 'desc' => 'Mitra & legalitas'],
-            ['route' => 'lokasi-hutan.index', 'label' => 'Lokasi Hutan', 'module' => 'lokasi-hutan', 'count' => \App\Models\LokasiHutan::query()->count(), 'desc' => 'Area konservasi'],
-            ['route' => 'jenis-pohon.index', 'label' => 'Jenis Pohon', 'module' => 'jenis-pohon', 'count' => \App\Models\JenisPohon::query()->count(), 'desc' => 'Spesies & serapan karbon'],
-            ['route' => 'pembayaran.index', 'label' => 'Pembayaran', 'module' => 'pembayaran', 'count' => \App\Models\Pembayaran::query()->count(), 'desc' => 'Transaksi & gateway'],
-            ['route' => 'alokasi-dana.index', 'label' => 'Alokasi Dana', 'module' => 'alokasi-dana', 'count' => \App\Models\AlokasiDana::query()->count(), 'desc' => 'Anggaran per proyek'],
-            ['route' => 'foto-geotag.index', 'label' => 'Foto Geotag', 'module' => 'foto-geotag', 'count' => \App\Models\FotoGeotag::query()->count(), 'desc' => 'Bukti visual lapangan'],
-            ['route' => 'log-perubahan.index', 'label' => 'Log Perubahan', 'module' => 'log-perubahan', 'count' => \App\Models\LogPerubahan::query()->count(), 'desc' => 'Jejak audit data'],
+            ['route' => 'lokasi-hutan.index', 'label' => 'Lokasi Hutan', 'module' => 'lokasi-hutan', 'count' => LokasiHutan::query()->count(), 'desc' => 'Area konservasi'],
+            ['route' => 'jenis-pohon.index', 'label' => 'Jenis Pohon', 'module' => 'jenis-pohon', 'count' => JenisPohon::query()->count(), 'desc' => 'Spesies & serapan karbon'],
+            ['route' => 'pembayaran.index', 'label' => 'Pembayaran', 'module' => 'pembayaran', 'count' => Pembayaran::query()->count(), 'desc' => 'Transaksi & gateway'],
+            ['route' => 'alokasi-dana.index', 'label' => 'Alokasi Dana', 'module' => 'alokasi-dana', 'count' => AlokasiDana::query()->count(), 'desc' => 'Anggaran per proyek'],
+            ['route' => 'foto-geotag.index', 'label' => 'Foto Geotag', 'module' => 'foto-geotag', 'count' => FotoGeotag::query()->count(), 'desc' => 'Bukti visual lapangan'],
+            ['route' => 'log-perubahan.index', 'label' => 'Log Perubahan', 'module' => 'log-perubahan', 'count' => LogPerubahan::query()->count(), 'desc' => 'Jejak audit data'],
         ];
 
         $recentOrders = PesananAdopsi::query()
