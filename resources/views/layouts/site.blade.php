@@ -72,5 +72,6 @@
     </footer>
 
     @stack('scripts')
+    <script src="{{ asset('js/navbar.js') }}" defer></script>
 </body>
 </html>
