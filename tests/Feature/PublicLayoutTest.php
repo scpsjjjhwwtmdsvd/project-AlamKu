@@ -76,4 +76,23 @@ class PublicLayoutTest extends TestCase
             ->assertSee('navbar-float.css?v=', false)
             ->assertSee('navbar.js?v=', false);
     }
+
+    public function test_white_hero_navbar_rules_are_limited_to_public_pages(): void
+    {
+        $css = (string) file_get_contents(public_path('css/pages/navbar-float.css'));
+
+        // Aturan teks putih hanya untuk navbar yang menyatu dengan hero.
+        // Kalau ikut aktif di portal, nama "AlamKu" jadi putih di atas pill krem.
+        preg_match_all('/\.site-header-float:not\(\.is-scrolled\)[^{]*\{/', $css, $matches);
+
+        $this->assertNotEmpty($matches[0]);
+
+        foreach ($matches[0] as $selector) {
+            $this->assertStringContainsString(
+                ':not(.is-portal)',
+                $selector,
+                'Aturan navbar transparan harus mengecualikan portal: '.trim($selector)
+            );
+        }
+    }
 }
