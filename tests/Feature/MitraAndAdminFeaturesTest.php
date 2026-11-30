@@ -433,7 +433,8 @@ class MitraAndAdminFeaturesTest extends TestCase
         $this->get(route('impact'))
             ->assertOk()
             ->assertSee('Dampak yang bisa')
-            ->assertSee('Transparansi distribusi dana');
+            ->assertSeeText('Transparansi distribusi dana')
+            ->assertSee('Laporan yang sudah');
     }
 
     public function test_admin_cannot_create_a_tree_with_mismatched_order_project(): void
