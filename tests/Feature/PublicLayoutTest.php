@@ -123,6 +123,32 @@ class PublicLayoutTest extends TestCase
         $this->assertStringContainsString('--nav-wide', $script);
     }
 
+    public function test_public_navbar_shows_profile_avatar_instead_of_action_buttons(): void
+    {
+        $donatur = User::query()->where('email', 'donatur@alamku.test')->firstOrFail();
+
+        $response = $this->actingAs($donatur)->get(route('home'))->assertOk();
+
+        // Avatar profil menggantikan tombol "Ruang ..." dan "Keluar".
+        $response->assertSee('class="user-chip"', false);
+        $response->assertSee('aria-label="Menu akun', false);
+        $response->assertSee('js/user-menu.js');
+
+        $this->assertStringNotContainsString(
+            '<button class="btn btn-dark" type="submit">Keluar</button>',
+            $response->getContent()
+        );
+    }
+
+    public function test_guest_navbar_keeps_login_and_register_buttons(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Masuk')
+            ->assertSee('Jadi Donatur')
+            ->assertDontSee('user-chip', false);
+    }
+
     public function test_white_hero_navbar_rules_are_limited_to_public_pages(): void
     {
         $css = (string) file_get_contents(public_path('css/pages/navbar-float.css'));

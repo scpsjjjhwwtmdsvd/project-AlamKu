@@ -47,8 +47,11 @@
         inner.style.maxWidth = prevMaxWidth;
         inner.style.width = prevWidth;
 
-        // Beri sedikit ruang agar teks tidak menyentuh tepi.
-        pillWidth = Math.min(natural + 1, window.innerWidth - 32);
+        // Setelah tombol diganti avatar, pill bisa terlihat terlalu sempit.
+        // Beri lebar minimal supaya proporsinya tetap enak dilihat.
+        const minPill = Math.min(720, window.innerWidth - 32);
+
+        pillWidth = Math.min(Math.max(natural + 1, minPill), window.innerWidth - 32);
 
         inner.style.setProperty('--nav-pill', pillWidth + 'px');
         inner.style.setProperty('--nav-wide', window.innerWidth - 32 + 'px');
