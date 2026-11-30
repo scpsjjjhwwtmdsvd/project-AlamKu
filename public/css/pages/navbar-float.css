@@ -1,0 +1,231 @@
+/* ============================================================
+   AlamKu — Navbar mengambang (floating pill)
+   Hanya dipakai layouts/site.blade.php lewat .site-header-float,
+   sehingga header admin, mitra, dan donatur tidak berubah.
+   ============================================================ */
+
+.site-header-float {
+    /* Melayang di atas gambar hero, bukan mendorong konten ke bawah. */
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 60;
+    padding: 16px 16px 0;
+    border: 0;
+    background: transparent;
+    backdrop-filter: none;
+    pointer-events: none;
+}
+
+.site-header-float .header-inner {
+    /* Selebar isinya dan di tengah, seperti pill pada referensi. */
+    width: fit-content;
+    max-width: min(1120px, 100%);
+    margin: 0 auto;
+    padding: 6px 7px 6px 14px;
+    gap: 12px;
+    border: 1px solid rgba(228, 222, 208, 0.85);
+    border-radius: 999px;
+    background: rgba(255, 253, 247, 0.82);
+    box-shadow:
+        0 12px 28px rgba(18, 43, 31, 0.07),
+        0 1px 0 rgba(255, 255, 255, 0.7) inset;
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    pointer-events: auto;
+}
+
+/* ---------- Logo ---------- */
+
+.site-header-float .logo {
+    gap: 9px;
+}
+
+.site-header-float .logo-mark {
+    width: 30px;
+    height: 30px;
+}
+
+.site-header-float .logo-mark svg {
+    width: 15px;
+    height: 15px;
+}
+
+.site-header-float .logo-text {
+    font-size: 17px;
+    letter-spacing: -0.02em;
+}
+
+.site-header-float .logo-text small {
+    margin-top: 2px;
+    font-size: 7px;
+    letter-spacing: 0.2em;
+}
+
+/* ---------- Menu tengah ---------- */
+
+.site-header-float .nav-links {
+    gap: 2px;
+}
+
+.site-header-float .nav-links > a {
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 999px;
+    color: #4a5a50;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+.site-header-float .nav-links > a:hover {
+    background: rgba(20, 61, 43, 0.06);
+    border-color: transparent;
+    color: var(--ink);
+}
+
+.site-header-float .nav-links > a.active {
+    background: var(--forest);
+    border-color: transparent;
+    color: var(--cream);
+}
+
+/* ---------- Aksi kanan ---------- */
+
+.site-header-float .header-actions {
+    gap: 6px;
+}
+
+.site-header-float .header-actions .btn {
+    height: 36px;
+    padding: 0 18px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+.site-header-float .header-actions .btn-ghost {
+    border-color: transparent;
+    background: transparent;
+    color: #4a5a50;
+}
+
+.site-header-float .header-actions .btn-ghost:hover {
+    background: rgba(20, 61, 43, 0.06);
+    color: var(--ink);
+}
+
+.site-header-float .header-actions .btn-dark {
+    border-color: var(--forest);
+    background: var(--forest);
+    color: var(--cream);
+    box-shadow: 0 6px 16px rgba(20, 61, 43, 0.22);
+}
+
+.site-header-float .header-actions .btn-dark:hover {
+    background: #0f3122;
+    border-color: #0f3122;
+    transform: translateY(-1px);
+}
+
+.site-header-float .header-actions form {
+    display: flex;
+}
+
+/* ---------- Responsif ---------- */
+
+/* Navbar melayang menutupi bagian atas saat melompat ke anchor (#tentang). */
+html:has(.site-header-float) {
+    scroll-padding-top: 96px;
+}
+
+@media (min-width: 981px) {
+    /* CSS lama memusatkan menu dengan position: absolute; itu membuat pill
+       berhitung lebar tanpa menu sehingga isinya bertumpuk. */
+    .site-header-float .nav-links {
+        position: static;
+        left: auto;
+        transform: none;
+    }
+}
+
+@media (max-width: 980px) {
+    .site-header-float {
+        padding: 10px 12px 0;
+    }
+
+    .site-header-float .header-inner {
+        /* Tetap satu baris; menu digeser horizontal di dalam pill. */
+        width: 100%;
+        flex-wrap: nowrap;
+        gap: 10px;
+        padding: 6px 7px 6px 12px;
+    }
+
+    .site-header-float .nav-links {
+        order: 0;
+        flex: 1 1 auto;
+        width: auto;
+        overflow-x: auto;
+        padding-bottom: 0;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .site-header-float .nav-links::-webkit-scrollbar {
+        display: none;
+    }
+
+    .site-header-float .nav-links > a {
+        padding: 7px 12px;
+        font-size: 11.5px;
+    }
+
+    .site-header-float .header-actions {
+        margin-left: 0;
+        gap: 4px;
+    }
+
+    .site-header-float .header-actions .btn {
+        height: 32px;
+        padding: 0 14px;
+        font-size: 11.5px;
+    }
+
+    .site-header-float .logo-text small {
+        display: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .site-header-float .logo-text {
+        font-size: 15.5px;
+    }
+
+    .site-header-float .nav-links > a {
+        padding: 7px 10px;
+    }
+
+    .site-header-float .header-actions .btn {
+        padding: 0 12px;
+    }
+}
+
+@media (max-width: 520px) {
+    /* Tombol sekunder disembunyikan agar pill tetap ringkas. */
+    .site-header-float .header-actions .btn-ghost {
+        display: none;
+    }
+}
+
+/* Hormati preferensi pengguna yang mengurangi animasi. */
+@media (prefers-reduced-motion: reduce) {
+    .site-header-float .header-actions .btn-dark:hover {
+        transform: none;
+    }
+}
