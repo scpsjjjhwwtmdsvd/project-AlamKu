@@ -19,7 +19,7 @@
         $image = $projectImages[$proyek->id % count($projectImages)];
     @endphp
 
-    <section class="program-detail-hero">
+    <section class="program-detail-hero" data-nav-hero>
         <img class="program-detail-bg" src="{{ $image }}" alt="" fetchpriority="high">
         <div class="program-detail-inner">
             <a class="back-link" href="{{ route('program.index') }}">&larr; Semua program</a>
