@@ -1,139 +1,256 @@
-/* ------------------------------------------------------------------
-   Halaman Dampak & Dokumentasi (publik)
-   ------------------------------------------------------------------ */
+/* ============================================================
+   AlamKu — Dampak & Dokumentasi
+   Khusus untuk resources/views/impact.blade.php
+   Memakai token dan pola yang sama dengan halaman Program.
+   ============================================================ */
 
 .impact-hero {
-    padding: 64px 0 48px;
-    background: linear-gradient(180deg, #eef4ea, #f8fbf6);
-}
-
-.impact-hero-inner {
-    max-width: 1080px;
-    margin: 0 auto;
-    padding: 0 24px;
-}
-
-.impact-hero .display {
-    font-size: clamp(1.9rem, 5vw, 3rem);
-}
-
-.impact-hero .lead {
-    max-width: 720px;
-}
-
-.impact-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 14px;
-    margin-top: 30px;
-}
-
-.impact-stat {
-    border: 1px solid #e5e2d8;
-    border-radius: 16px;
-    padding: 16px;
-    background: #fff;
-}
-
-.impact-stat strong {
-    display: block;
-    font-size: 20px;
-    color: #1f2924;
-}
-
-.impact-stat span {
-    color: #5b6660;
-    font-size: 12px;
-}
-
-.impact-reports {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 18px;
-}
-
-.impact-report {
-    display: grid;
-    grid-template-columns: 150px 1fr;
-    gap: 14px;
-    align-items: start;
-    border: 1px solid #e5e2d8;
-    border-radius: 18px;
-    padding: 14px;
-    background: #fff;
-}
-
-.impact-report img {
-    width: 150px;
-    height: 120px;
-    object-fit: cover;
-    border-radius: 12px;
-}
-
-.impact-report h3 {
-    margin: 4px 0;
-    font-size: 18px;
-}
-
-.impact-report p {
-    color: #5b6660;
-    font-size: 13px;
-}
-
-.impact-report-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 12px;
-    margin-top: 8px;
-    font-size: 11px;
-    color: #5b6660;
-}
-
-.impact-alloc {
-    list-style: none;
-    max-width: 640px;
-}
-
-.impact-alloc li {
+    position: relative;
+    isolation: isolate;
     display: flex;
     align-items: center;
-    gap: 12px;
-    border-bottom: 1px solid #e5e2d8;
-    padding: 10px 0;
-}
-
-.impact-alloc span {
-    flex: 1;
-}
-
-.impact-alloc strong {
-    color: #1f2924;
-    min-width: 44px;
-}
-
-.impact-alloc em {
-    color: #5b6660;
-    font-style: normal;
-}
-
-.impact-note {
-    color: #5b6660;
-    font-size: 13px;
-    margin-top: 14px;
-}
-
-.pill-success {
-    background: #1f5a3f;
+    width: calc(100% - 48px);
+    min-height: 620px;
+    max-width: 1350px;
+    margin: 24px auto 0;
+    overflow: hidden;
+    border-radius: 36px;
     color: #fff;
 }
 
-@media (max-width: 640px) {
-    .impact-report {
+.impact-hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.82;
+}
+
+.impact-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(180deg, rgba(9, 26, 18, 0.08) 0%, rgba(9, 26, 18, 0.86) 100%);
+}
+
+.impact-hero-inner {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 920px;
+    padding: clamp(28px, 5vw, 60px);
+}
+
+.impact-hero-inner h1 {
+    color: #fff;
+}
+
+.impact-hero-inner h1 em {
+    color: #cfe3be;
+}
+
+.impact-hero-inner > p {
+    max-width: 600px;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 13.5px;
+    line-height: 1.7;
+}
+
+.impact-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.impact-eyebrow::before {
+    content: '';
+    width: 26px;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.pill-success {
+    background: var(--forest);
+    color: #fff;
+}
+
+.impact-stats .stat strong {
+    font-size: clamp(20px, 2.2vw, 32px);
+}
+
+/* ---------- Laporan lapangan ---------- */
+
+.report-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.report-card {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--paper);
+}
+
+.report-media {
+    height: 240px;
+    background: var(--forest);
+}
+
+.report-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.report-body {
+    padding: 22px;
+}
+
+.report-body .section-label {
+    margin-bottom: 8px;
+    font-size: 8.5px;
+}
+
+.report-body h3 {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}
+
+.report-body p {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+}
+
+.report-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 10.5px;
+}
+
+/* ---------- Alokasi dana ---------- */
+
+.alloc-panel {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 28px;
+    padding: 30px;
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    background: var(--paper);
+}
+
+.impact-alloc {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.impact-alloc li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 120px;
+    gap: 16px;
+    align-items: center;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.impact-alloc li:first-child {
+    padding-top: 0;
+}
+
+.impact-alloc li:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.impact-alloc span {
+    font-size: 12.5px;
+}
+
+.impact-alloc strong {
+    color: var(--forest);
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.impact-alloc em {
+    color: var(--muted);
+    font-size: 11.5px;
+    font-style: normal;
+    text-align: right;
+}
+
+.alloc-aside {
+    padding: 22px;
+    border-radius: 18px;
+    background: var(--sage);
+}
+
+.alloc-aside strong {
+    display: block;
+    color: var(--forest);
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.alloc-aside p {
+    margin: 8px 0 16px;
+    color: #28402f;
+    font-size: 12px;
+    line-height: 1.65;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+    .report-grid {
         grid-template-columns: 1fr;
     }
 
-    .impact-report img {
-        width: 100%;
-        height: 180px;
+    .alloc-panel {
+        grid-template-columns: 1fr;
+        gap: 22px;
+    }
+}
+
+@media (max-width: 820px) {
+    .impact-hero {
+        width: calc(100% - 32px);
+        min-height: 480px;
+        margin: 16px auto 0;
+        border-radius: 28px;
+    }
+
+    .impact-alloc li {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .impact-alloc em {
+        grid-column: 1 / -1;
+        text-align: left;
     }
 }
