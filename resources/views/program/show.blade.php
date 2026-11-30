@@ -148,6 +148,9 @@
                             >
                                 @csrf
 
+                                @if ($isKarhutla)
+                                    <input type="hidden" name="mode" value="nominal">
+                                @else
                                 <div class="adopt-mode" role="radiogroup" aria-label="Jenis adopsi">
                                     <label class="adopt-mode-option">
                                         <input type="radio" name="mode" value="paket" @checked(old('mode', 'paket') === 'paket')>
@@ -158,11 +161,12 @@
                                         <span>Nominal sendiri</span>
                                     </label>
                                 </div>
+                                @endif
                                 @error('mode')
                                     <div class="error">{{ $message }}</div>
                                 @enderror
 
-                                <div data-adopt-package-panel @if (old('mode') === 'nominal') hidden @endif>
+                                <div data-adopt-package-panel @if (old('mode') === 'nominal' || $isKarhutla) hidden @endif>
                                 <fieldset class="package-group">
                                     <legend>Pilih paket adopsi</legend>
                                     <div class="package-list">
@@ -215,7 +219,7 @@
                                 </div>
                                 </div>
 
-                                <div class="adopt-custom" data-adopt-nominal-panel @if (old('mode', 'paket') !== 'nominal') hidden @endif>
+                                <div class="adopt-custom" data-adopt-nominal-panel @if (old('mode', 'paket') !== 'nominal' && ! $isKarhutla) hidden @endif>
                                     <div class="form-group">
                                         <label for="nominal">Nominal donasi (Rp)</label>
                                         <input
@@ -229,18 +233,34 @@
                                             data-adopt-nominal
                                         >
                                         <small>
-                                            Minimal Rp {{ number_format(\App\Support\AdoptionPackage::MINIMUM_TRANSACTION, 0, ',', '.') }}.
-                                            Bibit dihitung otomatis dari biaya
-                                            Rp {{ number_format($packages[$selectedPackage]['price_per_tree'], 0, ',', '.') }}/bibit.
-                                            Sisa nominal masuk dukungan operasional.
+                                            @if ($isKarhutla)
+                                                Minimal Rp {{ number_format(\App\Support\AdoptionPackage::MINIMUM_TRANSACTION, 0, ',', '.') }}.
+                                                Donasi dipakai untuk bibit dan kegiatan relawan
+                                                (konsumsi, air, tenaga kerja, transportasi).
+                                            @else
+                                                Minimal Rp {{ number_format(\App\Support\AdoptionPackage::MINIMUM_TRANSACTION, 0, ',', '.') }}.
+                                                Bibit dihitung otomatis dari biaya
+                                                Rp {{ number_format($packages[$selectedPackage]['price_per_tree'], 0, ',', '.') }}/bibit.
+                                                Sisa nominal masuk dukungan operasional.
+                                            @endif
                                         </small>
                                         @error('nominal')
                                             <div class="error">{{ $message }}</div>
                                         @enderror
                                     </div>
+                                    @if ($isKarhutla)
+                                        <label class="check adopt-operasional">
+                                            <input type="checkbox" name="operasional_semua" value="1" data-adopt-operasional @checked(old('operasional_semua'))>
+                                            <span>
+                                                Semua untuk operasional relawan (tanpa bibit).
+                                                Dana dipakai untuk konsumsi, air, tenaga kerja, dan transportasi relawan.
+                                            </span>
+                                        </label>
+                                    @endif
                                     <div class="adopt-custom-preview" aria-live="polite">
                                         <span>Setara <strong data-adopt-custom-trees>0</strong> bibit</span>
                                         <span data-adopt-custom-remainder hidden></span>
+                                        <span data-adopt-custom-operasional hidden></span>
                                     </div>
                                 </div>
 
@@ -529,7 +549,7 @@
                     <div class="fund-disclosure-body">
                         <p>Angka mengikuti paket yang dipilih.</p>
                         <ul class="fund-list" data-fund-breakdown>
-                            @foreach (\App\Support\AdoptionPackage::allocation($packages[$selectedPackage]['price']) as $item)
+                            @foreach (\App\Support\AdoptionPackage::allocation($packages[$selectedPackage]['price'], $allocType) as $item)
                                 <li data-fund-row data-percent="{{ $item['percent'] }}">
                                     <span class="fund-label">{{ $item['label'] }}</span>
                                     <span class="fund-percent">{{ $item['percent'] }}%</span>
