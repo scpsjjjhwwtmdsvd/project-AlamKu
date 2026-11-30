@@ -23,7 +23,7 @@ class ImpactController extends Controller
                 'laporanLapangan' => fn ($query) => $query->where('status', 'terverifikasi'),
             ])
             ->whereIn('status', $statuses)
-            ->orderBy('judul')
+            ->orderBy('id')
             ->get();
 
         foreach ($projects as $project) {
