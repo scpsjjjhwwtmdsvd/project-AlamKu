@@ -7,6 +7,7 @@ use App\Models\JenisPohon;
 use App\Models\KelompokTani;
 use App\Models\LaporanLapangan;
 use App\Models\LokasiHutan;
+use App\Models\PesananAdopsi;
 use App\Models\Pohon;
 use App\Models\Proyek;
 use App\Models\User;
@@ -394,5 +395,56 @@ class MitraAndAdminFeaturesTest extends TestCase
             ->assertSessionHasErrors('pohon_id');
 
         $this->assertSame($originalTreeId, $report->fresh()->pohon_id);
+    }
+
+    public function test_mitra_reverting_tree_to_unplanted_clears_date_and_coords(): void
+    {
+        $mitra = $this->user('mitra@alamku.test');
+        $kelompok = $mitra->kelompokTani;
+        $projectIds = Proyek::query()->where('kelompok_tani_id', $kelompok->id)->pluck('id')->all();
+        $tree = Pohon::query()->whereIn('proyek_id', $projectIds)->firstOrFail();
+
+        $this->actingAs($mitra)->put(route('mitra.trees.status', $tree), [
+            'status_kesehatan' => 'tumbuh_baik',
+            'tanggal_tanam' => '2026-11-01',
+            'latitude' => '-6.8123',
+            'longitude' => '107.6178',
+        ])->assertRedirect();
+
+        $tree->refresh();
+        $this->assertSame('tumbuh_baik', $tree->status_kesehatan);
+        $this->assertSame('2026-11-01', $tree->tanggal_tanam?->format('Y-m-d'));
+        $this->assertNotNull($tree->latitude);
+
+        $this->actingAs($mitra)->put(route('mitra.trees.status', $tree), [
+            'status_kesehatan' => 'belum_ditanam',
+            'tanggal_tanam' => '2026-11-01',
+        ])->assertRedirect();
+
+        $tree->refresh();
+        $this->assertSame('belum_ditanam', $tree->status_kesehatan);
+        $this->assertNull($tree->tanggal_tanam);
+        $this->assertNull($tree->latitude);
+        $this->assertNull($tree->longitude);
+    }
+
+    public function test_admin_cannot_create_a_tree_with_mismatched_order_project(): void
+    {
+        $admin = $this->user('admin@alamku.test');
+        $order = PesananAdopsi::query()->firstOrFail();
+        $otherOrder = PesananAdopsi::query()
+            ->where('proyek_id', '!=', $order->proyek_id)
+            ->firstOrFail();
+
+        $response = $this->actingAs($admin)->post(route('pohon.store'), [
+            'kode_pohon' => 'UJI-MISMATCH',
+            'pesanan_id' => $otherOrder->id,
+            'donatur_id' => $order->donatur_id,
+            'proyek_id' => $order->proyek_id,
+            'status_kesehatan' => 'tumbuh_baik',
+        ]);
+
+        $response->assertSessionHasErrors('proyek_id');
+        $this->assertDatabaseMissing('pohon', ['kode_pohon' => 'UJI-MISMATCH']);
     }
 }

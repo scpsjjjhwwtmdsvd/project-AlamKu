@@ -6,6 +6,7 @@ use App\Models\PesananAdopsi;
 use App\Models\Pohon;
 use App\Models\Proyek;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Validation\ValidationException;
 
 class PohonController extends CrudController
 {
@@ -27,6 +28,34 @@ class PohonController extends CrudController
     protected function relations(): array
     {
         return ['proyek'];
+    }
+
+    /**
+     * Proyek dan donatur pohon harus sesuai dengan pesanan adopsinya,
+     * agar data pohon tidak bercampur antar-pesanan.
+     *
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    protected function afterValidate(array $validated, ?Model $item): array
+    {
+        $pesananId = $validated['pesanan_id'] ?? null;
+        $proyekId = $validated['proyek_id'] ?? null;
+        $donaturId = $validated['donatur_id'] ?? null;
+
+        if ($pesananId && $proyekId && $donaturId) {
+            $pesanan = PesananAdopsi::find($pesananId);
+
+            if ($pesanan
+                && ((int) $pesanan->proyek_id !== (int) $proyekId
+                    || (int) $pesanan->donatur_id !== (int) $donaturId)) {
+                throw ValidationException::withMessages([
+                    'proyek_id' => 'Proyek dan donatur harus sesuai dengan pesanan adopsi yang dipilih.',
+                ]);
+            }
+        }
+
+        return $validated;
     }
 
     /**

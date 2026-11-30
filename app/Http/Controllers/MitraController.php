@@ -425,6 +425,7 @@ class MitraController extends Controller
         if ($data['status_kesehatan'] === 'belum_ditanam') {
             $pohon->latitude = null;
             $pohon->longitude = null;
+            $pohon->tanggal_tanam = null;
         } else {
             if ($request->has('latitude')) {
                 $pohon->latitude = $data['latitude'] ?? null;
