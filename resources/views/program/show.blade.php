@@ -223,7 +223,7 @@
                                             type="number"
                                             name="nominal"
                                             min="{{ \App\Support\AdoptionPackage::MINIMUM_TRANSACTION }}"
-                                            step="1000"
+                                            step="1"
                                             value="{{ old('nominal') }}"
                                             placeholder="Contoh: 750000"
                                             data-adopt-nominal
