@@ -77,6 +77,29 @@ class PublicLayoutTest extends TestCase
             ->assertSee('navbar.js?v=', false);
     }
 
+    public function test_navbar_widens_at_top_then_shrinks_when_scrolled(): void
+    {
+        $css = (string) file_get_contents(public_path('css/pages/navbar-float.css'));
+
+        // Navbar melebar mengikuti hero saat di atas...
+        $this->assertMatchesRegularExpression(
+            '/\.site-header-float \.header-inner\s*\{[^}]*width:\s*100%/s',
+            $css
+        );
+
+        // ...lalu menyusut jadi pill setelah digulir.
+        $this->assertMatchesRegularExpression(
+            '/\.site-header-float\.is-scrolled \.header-inner\s*\{[^}]*width:\s*fit-content/s',
+            $css
+        );
+
+        // Portal tetap pill ringkas karena tidak punya hero.
+        $this->assertMatchesRegularExpression(
+            '/\.site-header-float\.is-portal \.header-inner\s*\{[^}]*width:\s*fit-content/s',
+            $css
+        );
+    }
+
     public function test_white_hero_navbar_rules_are_limited_to_public_pages(): void
     {
         $css = (string) file_get_contents(public_path('css/pages/navbar-float.css'));

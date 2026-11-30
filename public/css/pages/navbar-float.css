@@ -23,19 +23,34 @@
 }
 
 .site-header-float .header-inner {
-    /* Selebar isinya dan di tengah, seperti pill pada referensi. */
-    width: fit-content;
-    max-width: min(1120px, 100%);
+    /* Lebar penuh mengikuti hero saat di atas, menyusut jadi pill saat
+       digulir. Transisi lebar dibuat halus agar tidak melompat. */
+    width: 100%;
+    max-width: none;
     margin: 0 auto;
     padding: 6px 7px 6px 14px;
     gap: 12px;
     border-radius: 999px;
     pointer-events: auto;
     transition:
+        width 0.35s ease,
+        max-width 0.35s ease,
         background-color 0.3s ease,
         border-color 0.3s ease,
         box-shadow 0.3s ease,
         color 0.3s ease;
+}
+
+/* Setelah digulir: pill mengambang selebar isinya, di tengah layar. */
+.site-header-float.is-scrolled .header-inner {
+    width: fit-content;
+    max-width: min(1120px, 100%);
+}
+
+/* Portal tidak punya hero, jadi selalu memakai pill ringkas. */
+.site-header-float.is-portal .header-inner {
+    width: fit-content;
+    max-width: min(1180px, 100%);
 }
 
 /* ---------- Keadaan 1: menempel di hero ---------- */
