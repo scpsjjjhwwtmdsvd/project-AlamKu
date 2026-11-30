@@ -16,7 +16,7 @@
         ];
     @endphp
 
-    <section class="impact-hero">
+    <section class="impact-hero" data-nav-hero>
         <img
             class="impact-hero-bg"
             src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=2200&q=80"

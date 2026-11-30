@@ -15,7 +15,7 @@
         ];
     @endphp
 
-    <section class="hero">
+    <section class="hero" data-nav-hero>
         <img
             class="hero-bg"
             src="{{ asset('images/hero-mountain.jpg') }}"

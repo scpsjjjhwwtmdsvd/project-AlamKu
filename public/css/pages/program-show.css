@@ -9,12 +9,13 @@
     isolation: isolate;
     display: flex;
     align-items: center;
-    width: calc(100% - 48px);
-    min-height: 560px;
-    max-width: 1400px;
-    margin: 24px auto 0;
+    width: auto;
+    min-height: calc(100vh - 96px);
+    min-height: max(620px, calc(100svh - 96px));
+    max-width: none;
+    margin: 16px 16px 0;
     overflow: hidden;
-    border-radius: 36px;
+    border-radius: 32px;
     color: #fff;
 }
 
@@ -989,9 +990,9 @@
     }
 
     .program-detail-hero {
-        width: calc(100% - 32px);
-        min-height: 520px;
-        margin: 16px auto 0;
+        width: auto;
+        min-height: max(560px, calc(100svh - 135px));
+        margin: 16px 16px 0;
         border-radius: 28px;
     }
 }
