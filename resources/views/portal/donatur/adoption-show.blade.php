@@ -41,7 +41,11 @@
                 Status saat ini: <strong>{{ \Illuminate\Support\Str::headline($order->status) }}</strong>.
             </p>
             <div class="admin-hero-meta">
-                <span class="admin-pill">{{ number_format($order->jumlah_bibit, 0, ',', '.') }} bibit</span>
+                <span class="admin-pill">
+                    {{ $order->jumlah_bibit > 0
+                        ? number_format($order->jumlah_bibit, 0, ',', '.').' bibit'
+                        : 'Donasi operasional' }}
+                </span>
                 <span class="admin-pill">Rp {{ number_format($order->total_bayar, 0, ',', '.') }}</span>
             </div>
         </div>
