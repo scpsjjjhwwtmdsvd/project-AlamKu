@@ -23,34 +23,36 @@
 }
 
 .site-header-float .header-inner {
-    /* Lebar penuh mengikuti hero saat di atas, menyusut jadi pill saat
-       digulir. Transisi lebar dibuat halus agar tidak melompat. */
+    /* Lebar diatur lewat max-width supaya bisa dianimasikan: nilai px
+       (diisi JS) jauh lebih halus daripada width: fit-content yang tidak
+       bisa diinterpolasi. */
     width: 100%;
-    max-width: none;
+    max-width: var(--nav-wide, none);
     margin: 0 auto;
     padding: 6px 7px 6px 14px;
     gap: 12px;
     border-radius: 999px;
     pointer-events: auto;
     transition:
-        width 0.35s ease,
-        max-width 0.35s ease,
-        background-color 0.3s ease,
-        border-color 0.3s ease,
-        box-shadow 0.3s ease,
-        color 0.3s ease;
-}
-
-/* Setelah digulir: pill mengambang selebar isinya, di tengah layar. */
-.site-header-float.is-scrolled .header-inner {
-    width: fit-content;
-    max-width: min(1120px, 100%);
+        max-width 0.55s cubic-bezier(0.22, 0.61, 0.36, 1),
+        padding 0.45s cubic-bezier(0.22, 0.61, 0.36, 1),
+        background-color 0.45s ease,
+        border-color 0.45s ease,
+        box-shadow 0.45s ease,
+        backdrop-filter 0.45s ease,
+        color 0.45s ease;
 }
 
 /* Portal tidak punya hero, jadi selalu memakai pill ringkas. */
 .site-header-float.is-portal .header-inner {
-    width: fit-content;
     max-width: min(1180px, 100%);
+}
+
+/* Setelah digulir: pill mengambang selebar isinya, di tengah layar.
+   Diletakkan setelah aturan dasar agar menang spesifisitas. */
+.site-header-float.is-scrolled .header-inner {
+    max-width: var(--nav-pill, min(1120px, 100%));
+    padding: 6px 7px 6px 12px;
 }
 
 /* ---------- Keadaan 1: menempel di hero ---------- */
@@ -549,5 +551,9 @@ html:has(.site-header-float) {
 @media (prefers-reduced-motion: reduce) {
     .site-header-float .header-actions .btn-dark:hover {
         transform: none;
+    }
+
+    .site-header-float .header-inner {
+        transition: none;
     }
 }

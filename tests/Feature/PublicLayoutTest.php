@@ -34,13 +34,19 @@ class PublicLayoutTest extends TestCase
     {
         $script = (string) file_get_contents(public_path('js/navbar.js'));
 
-        // Ambang harus kecil (5-20px) supaya pill muncul hampir langsung.
-        $this->assertMatchesRegularExpression('/THRESHOLD\s*=\s*(\d+)/', $script);
+        // Ambang masuk harus kecil (8-20px) supaya pill muncul hampir langsung.
+        $this->assertMatchesRegularExpression('/ENTER\s*=\s*(\d+)/', $script);
+        $this->assertMatchesRegularExpression('/EXIT\s*=\s*(\d+)/', $script);
 
-        preg_match('/THRESHOLD\s*=\s*(\d+)/', $script, $matches);
+        preg_match('/ENTER\s*=\s*(\d+)/', $script, $enter);
+        preg_match('/EXIT\s*=\s*(\d+)/', $script, $exit);
 
-        $this->assertGreaterThanOrEqual(5, (int) $matches[1]);
-        $this->assertLessThanOrEqual(20, (int) $matches[1]);
+        $this->assertGreaterThanOrEqual(8, (int) $enter[1]);
+        $this->assertLessThanOrEqual(20, (int) $enter[1]);
+
+        // Histeresis: ambang keluar harus lebih kecil dari ambang masuk agar
+        // navbar tidak berkedip saat berhenti tepat di batas.
+        $this->assertLessThan((int) $enter[1], (int) $exit[1]);
     }
 
     public function test_public_hero_uses_the_same_geometry_as_home(): void
@@ -81,23 +87,40 @@ class PublicLayoutTest extends TestCase
     {
         $css = (string) file_get_contents(public_path('css/pages/navbar-float.css'));
 
-        // Navbar melebar mengikuti hero saat di atas...
+        // Lebar diatur lewat max-width dengan nilai px dari JS supaya bisa
+        // dianimasikan (width: fit-content tidak bisa diinterpolasi).
         $this->assertMatchesRegularExpression(
-            '/\.site-header-float \.header-inner\s*\{[^}]*width:\s*100%/s',
+            '/\.site-header-float \.header-inner\s*\{[^}]*width:\s*100%[^}]*max-width:\s*var\(--nav-wide/s',
             $css
         );
 
-        // ...lalu menyusut jadi pill setelah digulir.
+        // Setelah digulir menyusut jadi pill.
         $this->assertMatchesRegularExpression(
-            '/\.site-header-float\.is-scrolled \.header-inner\s*\{[^}]*width:\s*fit-content/s',
+            '/\.site-header-float\.is-scrolled \.header-inner\s*\{[^}]*max-width:\s*var\(--nav-pill/s',
             $css
         );
 
         // Portal tetap pill ringkas karena tidak punya hero.
         $this->assertMatchesRegularExpression(
-            '/\.site-header-float\.is-portal \.header-inner\s*\{[^}]*width:\s*fit-content/s',
+            '/\.site-header-float\.is-portal \.header-inner\s*\{[^}]*max-width:\s*min\(/s',
             $css
         );
+
+        // Transisi max-width harus ada agar perubahan terasa halus.
+        $this->assertMatchesRegularExpression(
+            '/transition:[^;]*max-width\s+[\d.]+s/s',
+            $css
+        );
+    }
+
+    public function test_navbar_script_measures_pill_width_for_animation(): void
+    {
+        $script = (string) file_get_contents(public_path('js/navbar.js'));
+
+        // JS wajib mengukur lebar pill dan menuliskannya sebagai CSS variable,
+        // karena nilai px-lah yang bisa dianimasikan.
+        $this->assertStringContainsString('--nav-pill', $script);
+        $this->assertStringContainsString('--nav-wide', $script);
     }
 
     public function test_white_hero_navbar_rules_are_limited_to_public_pages(): void
