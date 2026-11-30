@@ -428,6 +428,14 @@ class MitraAndAdminFeaturesTest extends TestCase
         $this->assertNull($tree->longitude);
     }
 
+    public function test_public_impact_page_renders(): void
+    {
+        $this->get(route('impact'))
+            ->assertOk()
+            ->assertSee('Dampak yang bisa')
+            ->assertSee('Transparansi distribusi dana');
+    }
+
     public function test_admin_cannot_create_a_tree_with_mismatched_order_project(): void
     {
         $admin = $this->user('admin@alamku.test');

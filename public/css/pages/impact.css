@@ -1,0 +1,139 @@
+/* ------------------------------------------------------------------
+   Halaman Dampak & Dokumentasi (publik)
+   ------------------------------------------------------------------ */
+
+.impact-hero {
+    padding: 64px 0 48px;
+    background: linear-gradient(180deg, #eef4ea, #f8fbf6);
+}
+
+.impact-hero-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.impact-hero .display {
+    font-size: clamp(1.9rem, 5vw, 3rem);
+}
+
+.impact-hero .lead {
+    max-width: 720px;
+}
+
+.impact-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+    margin-top: 30px;
+}
+
+.impact-stat {
+    border: 1px solid #e5e2d8;
+    border-radius: 16px;
+    padding: 16px;
+    background: #fff;
+}
+
+.impact-stat strong {
+    display: block;
+    font-size: 20px;
+    color: #1f2924;
+}
+
+.impact-stat span {
+    color: #5b6660;
+    font-size: 12px;
+}
+
+.impact-reports {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 18px;
+}
+
+.impact-report {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 14px;
+    align-items: start;
+    border: 1px solid #e5e2d8;
+    border-radius: 18px;
+    padding: 14px;
+    background: #fff;
+}
+
+.impact-report img {
+    width: 150px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.impact-report h3 {
+    margin: 4px 0;
+    font-size: 18px;
+}
+
+.impact-report p {
+    color: #5b6660;
+    font-size: 13px;
+}
+
+.impact-report-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-top: 8px;
+    font-size: 11px;
+    color: #5b6660;
+}
+
+.impact-alloc {
+    list-style: none;
+    max-width: 640px;
+}
+
+.impact-alloc li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #e5e2d8;
+    padding: 10px 0;
+}
+
+.impact-alloc span {
+    flex: 1;
+}
+
+.impact-alloc strong {
+    color: #1f2924;
+    min-width: 44px;
+}
+
+.impact-alloc em {
+    color: #5b6660;
+    font-style: normal;
+}
+
+.impact-note {
+    color: #5b6660;
+    font-size: 13px;
+    margin-top: 14px;
+}
+
+.pill-success {
+    background: #1f5a3f;
+    color: #fff;
+}
+
+@media (max-width: 640px) {
+    .impact-report {
+        grid-template-columns: 1fr;
+    }
+
+    .impact-report img {
+        width: 100%;
+        height: 180px;
+    }
+}

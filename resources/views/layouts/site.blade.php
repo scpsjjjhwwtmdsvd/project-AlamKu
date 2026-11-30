@@ -33,6 +33,7 @@
             <nav class="nav-links" aria-label="Navigasi utama">
                 <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Beranda</a>
                 <a href="{{ route('program.index') }}" class="{{ request()->routeIs('program.*') ? 'active' : '' }}">Program</a>
+                <a href="{{ route('impact') }}" class="{{ request()->routeIs('impact') ? 'active' : '' }}">Dampak</a>
                 <a href="{{ route('home') }}#tentang">Tentang</a>
             </nav>
 
@@ -61,6 +62,7 @@
         </div>
         <div class="footer-links">
             <a href="{{ route('program.index') }}">Program</a>
+            <a href="{{ route('impact') }}">Dampak</a>
             <a href="{{ route('program.index') }}">Adopsi</a>
             <a href="{{ route('home') }}#tentang">Tentang</a>
             <a href="{{ route('login') }}">Masuk</a>
