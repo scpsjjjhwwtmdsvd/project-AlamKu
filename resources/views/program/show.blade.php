@@ -114,7 +114,10 @@
                     Rp {{ number_format(\App\Support\AdoptionPackage::MINIMUM_TRANSACTION, 0, ',', '.') }}
                     <span>minimum transaksi</span>
                 </div>
-                <p class="adopt-price-note">Harga paket, bukan harga satu bibit.</p>
+                <p class="adopt-price-note">
+                    Harga paket mengikuti biaya per bibit proyek:
+                    Rp {{ number_format($packages[$selectedPackage]['price_per_tree'], 0, ',', '.') }}/bibit.
+                </p>
 
                 <div class="adopt-progress">
                     <div class="progress" aria-hidden="true">
@@ -177,6 +180,24 @@
                                     <div class="error">{{ $message }}</div>
                                 @enderror
 
+                                <div class="form-group adopt-quantity">
+                                    <label for="kuantitas">Jumlah paket</label>
+                                    <select id="kuantitas" name="kuantitas" data-adopt-quantity>
+                                        @for ($jumlah = 1; $jumlah <= 10; $jumlah++)
+                                            <option value="{{ $jumlah }}" @selected((int) old('kuantitas', 1) === $jumlah)>
+                                                {{ $jumlah }} paket
+                                            </option>
+                                        @endfor
+                                    </select>
+                                    <small>
+                                        Total bayar = harga paket &times; jumlah paket.
+                                        Paket Starter mengikuti minimum transaksi Rp 50.000.
+                                    </small>
+                                    @error('kuantitas')
+                                        <div class="error">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
                                 <div class="adopt-total">
                                     <span>Total bayar</span>
                                     <strong data-adopt-total>Rp {{ number_format($packages[$selectedPackage]['price'], 0, ',', '.') }}</strong>
@@ -223,6 +244,7 @@
                                                         <strong>{{ $proyek->judul }}</strong>
                                                         <span class="checkout-order-meta">
                                                             Paket <b data-checkout-package>{{ $packages[$selectedPackage]['name'] }}</b>
+                                                            <span data-checkout-quantity>&times; {{ (int) old('kuantitas', 1) }}</span>
                                                             <span aria-hidden="true">&middot;</span>
                                                             <b data-checkout-trees>{{ number_format($packages[$selectedPackage]['trees'], 0, ',', '.') }} bibit</b>
                                                         </span>
@@ -267,7 +289,7 @@
                                             <div class="checkout-step-card">
                                                 <dl class="checkout-review">
                                                     <div><dt>Program</dt><dd>{{ $proyek->judul }}</dd></div>
-                                                    <div><dt>Paket</dt><dd><span data-checkout-package>{{ $packages[$selectedPackage]['name'] }}</span> &middot; <span data-checkout-trees>{{ number_format($packages[$selectedPackage]['trees'], 0, ',', '.') }} bibit</span></dd></div>
+                                                    <div><dt>Paket</dt><dd><span data-checkout-package>{{ $packages[$selectedPackage]['name'] }}</span> <span data-checkout-quantity>&times; {{ (int) old('kuantitas', 1) }}</span> &middot; <span data-checkout-trees>{{ number_format($packages[$selectedPackage]['trees'], 0, ',', '.') }} bibit</span></dd></div>
                                                     <div><dt>Metode</dt><dd data-checkout-method>{{ \App\Support\PaymentMethod::label(old('metode', 'qris')) }}</dd></div>
                                                     <div><dt>Total</dt><dd><strong data-checkout-total>Rp {{ number_format($packages[$selectedPackage]['price'], 0, ',', '.') }}</strong></dd></div>
                                                 </dl>
