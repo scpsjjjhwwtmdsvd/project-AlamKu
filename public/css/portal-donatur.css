@@ -4,33 +4,33 @@
    Dimuat setelah alamku.css & portal.css.
    ============================================================ */
 
-body[data-role="donatur"] {
+body[data-role='donatur'] {
     --role: #8298a7;
     --role-deep: #365061;
     --role-soft: #e5eef3;
 }
 
 .role-chip-donatur {
-    border-color: #C5DCEB;
-    background: #E4F0F8;
-    color: #315B78;
+    border-color: #c5dceb;
+    background: #e4f0f8;
+    color: #315b78;
 }
 
 .role-bar-donatur {
     background: linear-gradient(90deg, #eaf1f5, #f5f2e9);
 }
 
-.portal-hero[data-role="donatur"] {
+.portal-hero[data-role='donatur'] {
     min-height: clamp(540px, 60vh, 640px);
     align-items: center;
     background-image:
-        linear-gradient(180deg, rgba(24, 45, 56, .24), rgba(13, 31, 40, .9)),
-        url("https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1800&q=80");
+        linear-gradient(180deg, rgba(24, 45, 56, 0.24), rgba(13, 31, 40, 0.9)),
+        url('https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1800&q=80');
 }
 
 /* Konten tetap rata tengah vertikal; di layar kecil (kolom) tetap rata kiri */
 @media (max-width: 1020px) {
-    .portal-hero[data-role="donatur"] {
+    .portal-hero[data-role='donatur'] {
         align-items: flex-start;
         justify-content: center;
     }
@@ -52,9 +52,7 @@ body[data-role="donatur"] {
     padding: clamp(20px, 3vw, 28px);
     border: 1px solid #cfe3c7;
     border-radius: 24px;
-    background:
-        radial-gradient(circle at 100% 0%, rgba(201, 220, 198, .55), transparent 45%),
-        var(--paper);
+    background: radial-gradient(circle at 100% 0%, rgba(201, 220, 198, 0.55), transparent 45%), var(--paper);
 }
 
 .pay-success-mark {
@@ -77,7 +75,7 @@ body[data-role="donatur"] {
     font-size: clamp(2rem, 4vw, 3rem);
     font-weight: 500;
     line-height: 1;
-    letter-spacing: -.035em;
+    letter-spacing: -0.035em;
 }
 
 .pay-success-copy > p {
@@ -105,7 +103,7 @@ body[data-role="donatur"] {
     color: var(--muted);
     font-size: 8.5px;
     font-weight: 800;
-    letter-spacing: .1em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
 }
 
@@ -134,7 +132,7 @@ body[data-role="donatur"] {
     font-family: var(--font-display);
     font-size: 22px;
     font-weight: 500;
-    letter-spacing: -.02em;
+    letter-spacing: -0.02em;
 }
 
 .pay-success-fund-head strong {

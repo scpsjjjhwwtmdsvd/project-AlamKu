@@ -110,7 +110,7 @@
     };
 
     const allocationAmounts = (total) => {
-        const amounts = fundRows.map((row) => Math.round(total * Number(row.dataset.percent || 0) / 100));
+        const amounts = fundRows.map((row) => Math.round((total * Number(row.dataset.percent || 0)) / 100));
         const difference = total - amounts.reduce((sum, amount) => sum + amount, 0);
 
         if (amounts.length > 0) {
@@ -179,9 +179,8 @@
         }
 
         if (stepTitle) {
-            stepTitle.textContent = currentStep === 3
-                ? (payCopy[selectedMethod()?.value || 'qris'] || payCopy.qris).title
-                : copy.title;
+            stepTitle.textContent =
+                currentStep === 3 ? (payCopy[selectedMethod()?.value || 'qris'] || payCopy.qris).title : copy.title;
         }
 
         if (currentStep === 3) {
@@ -264,9 +263,7 @@
     };
 
     const validateActiveFields = () => {
-        const activeFields = Array.from(
-            form.querySelectorAll('[data-pay-detail]:not([hidden]) [data-pay-field]')
-        );
+        const activeFields = Array.from(form.querySelectorAll('[data-pay-detail]:not([hidden]) [data-pay-field]'));
 
         return activeFields.every((field) => {
             if (field.reportValidity()) {

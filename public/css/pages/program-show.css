@@ -25,15 +25,15 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    opacity: .82;
+    opacity: 0.82;
 }
 
 .program-detail-hero::after {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0;
     z-index: 1;
-    background: linear-gradient(180deg, rgba(9, 26, 18, .08) 0%, rgba(9, 26, 18, .88) 100%);
+    background: linear-gradient(180deg, rgba(9, 26, 18, 0.08) 0%, rgba(9, 26, 18, 0.88) 100%);
 }
 
 .program-detail-inner {
@@ -46,7 +46,7 @@
 .back-link {
     display: inline-flex;
     margin-bottom: 18px;
-    color: rgba(255, 255, 255, .8);
+    color: rgba(255, 255, 255, 0.8);
     font-size: 11px;
     font-weight: 700;
 }
@@ -56,8 +56,8 @@
 }
 
 .program-detail-inner .pill {
-    border: 1px solid rgba(255, 255, 255, .3);
-    background: rgba(255, 255, 255, .15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.15);
     color: #fff;
 }
 
@@ -67,14 +67,14 @@
     font-family: var(--font-display);
     font-size: clamp(2.8rem, 6vw, 5.4rem);
     font-weight: 500;
-    line-height: .92;
-    letter-spacing: -.045em;
+    line-height: 0.92;
+    letter-spacing: -0.045em;
 }
 
 .program-detail-inner > p {
     max-width: 660px;
     margin: 0;
-    color: rgba(255, 255, 255, .8);
+    color: rgba(255, 255, 255, 0.8);
     font-size: 13.5px;
     line-height: 1.7;
 }
@@ -91,19 +91,19 @@
     flex-direction: column;
     gap: 3px;
     padding: 10px 14px;
-    border: 1px solid rgba(255, 255, 255, .22);
+    border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 12px;
-    background: rgba(255, 255, 255, .1);
-    color: rgba(255, 255, 255, .85);
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.85);
     font-size: 11px;
     backdrop-filter: blur(8px);
 }
 
 .program-meta-row strong {
-    color: rgba(255, 255, 255, .6);
+    color: rgba(255, 255, 255, 0.6);
     font-size: 8px;
     font-weight: 800;
-    letter-spacing: .14em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
 }
 
@@ -148,7 +148,7 @@
     color: var(--muted);
     font-size: 8.5px;
     font-weight: 800;
-    letter-spacing: .12em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
 }
 
@@ -206,7 +206,7 @@
     font-size: 36px;
     font-weight: 500;
     line-height: 1;
-    letter-spacing: -.03em;
+    letter-spacing: -0.03em;
 }
 
 .adopt-price span {
@@ -214,7 +214,7 @@
     font-family: var(--font-sans);
     font-size: 9px;
     font-weight: 800;
-    letter-spacing: .1em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
 }
 
@@ -252,7 +252,7 @@
     color: #526257;
     font-size: 8.5px;
     font-weight: 800;
-    letter-spacing: .12em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
 }
 
@@ -295,7 +295,10 @@
     border: 1px solid var(--line);
     border-radius: 12px;
     background: #fdfbf5;
-    transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+    transition:
+        border-color 0.15s ease,
+        background 0.15s ease,
+        box-shadow 0.15s ease;
 }
 
 .package-copy {
@@ -328,7 +331,7 @@
 .package-option input:checked + .package-card {
     border-color: var(--forest-2);
     background: var(--sage-soft);
-    box-shadow: 0 0 0 3px rgba(31, 90, 63, .08);
+    box-shadow: 0 0 0 3px rgba(31, 90, 63, 0.08);
 }
 
 .package-option input:focus-visible + .package-card {
@@ -337,7 +340,7 @@
 }
 
 .package-option input:disabled + .package-card {
-    opacity: .55;
+    opacity: 0.55;
 }
 
 .adopt-total {
@@ -418,7 +421,6 @@
     line-height: 1.6;
 }
 
-
 /* ---------- Transparansi dana di kartu adopsi ---------- */
 
 .fund-disclosure {
@@ -465,7 +467,6 @@
     line-height: 1.6;
 }
 
-
 /* ---------- Kartu konfirmasi pembayaran ---------- */
 
 .checkout-dialog {
@@ -481,7 +482,7 @@
 }
 
 .checkout-dialog::backdrop {
-    background: rgba(16, 37, 27, .58);
+    background: rgba(16, 37, 27, 0.58);
     backdrop-filter: blur(6px);
 }
 
@@ -496,7 +497,7 @@
     padding: clamp(20px, 3.2vw, 26px);
     border-radius: 26px;
     background: var(--paper);
-    box-shadow: 0 40px 100px rgba(0, 0, 0, .28);
+    box-shadow: 0 40px 100px rgba(0, 0, 0, 0.28);
 }
 
 .checkout-head {
@@ -513,7 +514,7 @@
     font-size: clamp(1.5rem, 3vw, 1.9rem);
     font-weight: 500;
     line-height: 1.1;
-    letter-spacing: -.035em;
+    letter-spacing: -0.035em;
 }
 
 .checkout-close {
@@ -528,7 +529,10 @@
     background: #faf7ee;
     color: var(--muted);
     cursor: pointer;
-    transition: border-color .15s ease, color .15s ease, background .15s ease;
+    transition:
+        border-color 0.15s ease,
+        color 0.15s ease,
+        background 0.15s ease;
 }
 
 .checkout-close:hover {
@@ -561,7 +565,7 @@
     color: var(--muted);
     font-size: 8px;
     font-weight: 800;
-    letter-spacing: .1em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
 }
 
@@ -591,9 +595,9 @@
 }
 
 .checkout-total .checkout-label {
-    color: rgba(255, 255, 255, .82);
+    color: rgba(255, 255, 255, 0.82);
     font-size: 10px;
-    letter-spacing: .08em;
+    letter-spacing: 0.08em;
 }
 
 .checkout-total strong {
@@ -614,7 +618,7 @@
     color: #526257;
     font-size: 8px;
     font-weight: 800;
-    letter-spacing: .12em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
 }
 
@@ -648,7 +652,10 @@
     border: 1px solid var(--line);
     border-radius: 14px;
     background: var(--paper);
-    transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+    transition:
+        border-color 0.15s ease,
+        background 0.15s ease,
+        box-shadow 0.15s ease;
 }
 
 .pay-method:hover .pay-method-card {
@@ -656,7 +663,7 @@
 }
 
 .pay-method-card::after {
-    content: "";
+    content: '';
     position: absolute;
     top: calc(50% - 8px);
     right: 13px;
@@ -665,7 +672,10 @@
     border: 1.5px solid #d7d0c1;
     border-radius: 50%;
     background: #fff;
-    transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+    transition:
+        border-color 0.15s ease,
+        background 0.15s ease,
+        box-shadow 0.15s ease;
 }
 
 .pay-method-card strong {
@@ -676,7 +686,7 @@
 .pay-method input:checked + .pay-method-card {
     border-color: var(--forest-2);
     background: var(--sage-soft);
-    box-shadow: 0 0 0 3px rgba(31, 90, 63, .08);
+    box-shadow: 0 0 0 3px rgba(31, 90, 63, 0.08);
 }
 
 .pay-method input:checked + .pay-method-card::after {
@@ -704,7 +714,7 @@
 
 .pay-fields {
     display: grid;
-    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
     gap: 12px;
 }
 
@@ -717,7 +727,7 @@
     color: #526257;
     font-size: 8px;
     font-weight: 800;
-    letter-spacing: .1em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
 }
 
@@ -737,7 +747,7 @@
 .pay-fields input:focus {
     outline: none;
     border-color: var(--forest-2);
-    box-shadow: 0 0 0 3px rgba(31, 90, 63, .1);
+    box-shadow: 0 0 0 3px rgba(31, 90, 63, 0.1);
 }
 
 .pay-detail .error {
@@ -763,7 +773,7 @@
 .checkout-actions .btn-dark {
     flex: 1;
     min-width: 220px;
-    box-shadow: 0 10px 22px rgba(20, 61, 43, .16);
+    box-shadow: 0 10px 22px rgba(20, 61, 43, 0.16);
 }
 
 .checkout-note {
@@ -775,7 +785,6 @@
     line-height: 1.65;
 }
 
-
 /* ---------- Status pemrosesan pembayaran ---------- */
 
 .pay-overlay {
@@ -785,7 +794,7 @@
     display: grid;
     place-items: center;
     padding: 24px;
-    background: rgba(16, 37, 27, .55);
+    background: rgba(16, 37, 27, 0.55);
     backdrop-filter: blur(6px);
 }
 
@@ -801,7 +810,7 @@
     padding: 28px;
     border-radius: 20px;
     background: var(--paper);
-    box-shadow: 0 30px 80px rgba(0, 0, 0, .25);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25);
     text-align: center;
 }
 
@@ -809,7 +818,7 @@
     font-family: var(--font-display);
     font-size: 24px;
     font-weight: 500;
-    letter-spacing: -.02em;
+    letter-spacing: -0.02em;
 }
 
 .pay-overlay-card > span:not(.pay-spinner) {
@@ -829,7 +838,7 @@
     border: 3px solid var(--sage);
     border-top-color: var(--forest-2);
     border-radius: 50%;
-    animation: pay-spin .8s linear infinite;
+    animation: pay-spin 0.8s linear infinite;
 }
 
 @keyframes pay-spin {
@@ -837,7 +846,6 @@
         transform: rotate(360deg);
     }
 }
-
 
 /* ---------- Responsive ---------- */
 
@@ -860,7 +868,7 @@
         border-right: 0;
     }
 
-    .program-facts > div:nth-child(-n+2) {
+    .program-facts > div:nth-child(-n + 2) {
         border-bottom: 1px solid var(--line);
     }
 }
@@ -924,7 +932,7 @@
     color: #2f5138;
     font-size: 9px;
     font-weight: 800;
-    letter-spacing: .06em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
 }
 
@@ -936,7 +944,7 @@
     color: var(--muted);
     font-size: 8px;
     font-weight: 800;
-    letter-spacing: .12em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
 }
 
@@ -960,7 +968,7 @@
     color: var(--muted);
     font-size: 9px;
     font-weight: 800;
-    letter-spacing: .06em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
 }
 
@@ -1028,7 +1036,7 @@
     color: var(--muted);
     font-size: 9px;
     font-weight: 800;
-    letter-spacing: .09em;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
 }
 
@@ -1054,7 +1062,7 @@
     font-family: var(--font-display);
     font-size: 22px;
     font-weight: 500;
-    letter-spacing: -.02em;
+    letter-spacing: -0.02em;
 }
 
 .checkout-pay-head p {
@@ -1089,7 +1097,7 @@
     color: var(--muted);
     font-size: 9px;
     font-weight: 800;
-    letter-spacing: .1em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
 }
 
@@ -1113,7 +1121,7 @@
     color: var(--muted);
     font-size: 8px;
     font-weight: 800;
-    letter-spacing: .09em;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
 }
 

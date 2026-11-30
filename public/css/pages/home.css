@@ -18,7 +18,7 @@
     display: flex;
     align-items: center;
     background:
-        radial-gradient(circle at 75% 20%, rgba(89, 132, 100, .55), transparent 45%),
+        radial-gradient(circle at 75% 20%, rgba(89, 132, 100, 0.55), transparent 45%),
         linear-gradient(150deg, #1d4a34, #0c2418 70%);
     color: #fff;
 }
@@ -31,16 +31,20 @@
     height: 100%;
     object-fit: cover;
     /* opacity: .80; */
-    filter: saturate(.88);
+    filter: saturate(0.88);
 }
 
 .hero::after {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0;
     z-index: 1;
-    background:
-        linear-gradient(180deg, rgba(9, 26, 18, .15) 0%, rgba(9, 26, 18, .35) 42%, rgba(9, 26, 18, .82) 100%);
+    background: linear-gradient(
+        180deg,
+        rgba(9, 26, 18, 0.15) 0%,
+        rgba(9, 26, 18, 0.35) 42%,
+        rgba(9, 26, 18, 0.82) 100%
+    );
 }
 
 .hero-inner {
@@ -54,18 +58,18 @@
 .hero-title {
     margin: 24px 0 10px;
     font-family: var(--font-display);
-    font-size: clamp(4.0rem, 8vw, 12rem);
+    font-size: clamp(4rem, 8vw, 12rem);
     font-weight: 900;
-    line-height: .78;
-    letter-spacing: -.065em;
+    line-height: 0.78;
+    letter-spacing: -0.065em;
     text-transform: none;
-    text-shadow: 0 10px 50px rgba(0, 0, 0, .28);
+    text-shadow: 0 10px 50px rgba(0, 0, 0, 0.28);
 }
 
 .hero-sub {
     max-width: 900px;
     margin: 0 auto 26px;
-    color: rgba(255, 255, 255, .86);
+    color: rgba(255, 255, 255, 0.86);
     font-size: clamp(13.5px, 1.5vw, 16.5px);
     line-height: 1.65;
 }
@@ -78,12 +82,11 @@
     flex-wrap: wrap;
 }
 
-
 /* ---------- Split / features ---------- */
 
 .split {
     display: grid;
-    grid-template-columns: 1.05fr .95fr;
+    grid-template-columns: 1.05fr 0.95fr;
     gap: 56px;
     align-items: center;
 }
@@ -115,7 +118,7 @@
     color: var(--muted);
     font-size: 9.5px;
     font-weight: 800;
-    letter-spacing: .12em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
 }
 
@@ -128,7 +131,7 @@
     display: flex;
     gap: 16px;
     padding: 22px;
-    border: 1px solid rgba(16, 35, 26, .08);
+    border: 1px solid rgba(16, 35, 26, 0.08);
     border-radius: 20px;
     background: var(--slate);
     color: #12231b;
@@ -141,7 +144,7 @@
     display: grid;
     place-items: center;
     flex: none;
-    background: rgba(16, 35, 26, .12);
+    background: rgba(16, 35, 26, 0.12);
 }
 
 .feature-panel h3 {
@@ -156,7 +159,6 @@
     font-size: 12px;
     line-height: 1.55;
 }
-
 
 /* ---------- Role portal cards on landing ---------- */
 
@@ -193,7 +195,7 @@
     font-size: 26px;
     font-weight: 500;
     line-height: 1;
-    letter-spacing: -.025em;
+    letter-spacing: -0.025em;
 }
 
 .role-portal-card p {
@@ -219,7 +221,7 @@
 }
 
 .role-portal-card li::before {
-    content: "";
+    content: '';
     position: absolute;
     top: 6px;
     left: 0;
@@ -233,7 +235,6 @@
     align-self: flex-start;
     margin-top: auto;
 }
-
 
 /* ---------- Responsive ---------- */
 
