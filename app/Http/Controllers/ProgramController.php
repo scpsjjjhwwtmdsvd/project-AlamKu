@@ -75,12 +75,16 @@ class ProgramController extends Controller
 
         $packages = AdoptionPackage::allForProject($proyek);
 
+        $isKarhutla = $proyek->tipe_program === 'karhutla';
+        $allocType = $isKarhutla ? 'karhutla' : null;
+
         foreach ($packages as $key => $package) {
             $packages[$key]['available'] = $package['trees'] <= $remaining;
         }
 
         $availablePackages = array_filter($packages, static fn (array $package): bool => $package['available']);
-        $canAdopt = $proyek->status === 'aktif' && $availablePackages !== [];
+        $canAdopt = in_array($proyek->status, ['aktif', 'penuh'], true)
+            && ($isKarhutla || $availablePackages !== []);
         $defaultPackage = $availablePackages === []
             ? $packages['starter']
             : reset($availablePackages);
@@ -93,11 +97,13 @@ class ProgramController extends Controller
 
         $adoptData = [
             'packages' => array_values($packages),
-            'allocations' => AdoptionPackage::allocationRules(),
+            'allocations' => AdoptionPackage::allocationRules($allocType),
             'default' => $defaultPackage['key'],
             'remaining' => $remaining,
             'max_quantity' => 10,
             'min_transaction' => AdoptionPackage::MINIMUM_TRANSACTION,
+            'type' => $allocType,
+            'karhutla' => $isKarhutla,
         ];
 
         return view('program.show', compact(
@@ -109,6 +115,8 @@ class ProgramController extends Controller
             'myOrder',
             'related',
             'packages',
+            'isKarhutla',
+            'allocType',
             'canAdopt',
             'selectedPackage',
             'adoptData',

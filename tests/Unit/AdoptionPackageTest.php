@@ -68,4 +68,14 @@ class AdoptionPackageTest extends TestCase
         $this->assertSame(25000, $custom['price_per_tree']);
         $this->assertSame(2000, $custom['remainder']);
     }
+
+    public function test_relief_allocation_includes_operasional_relawan(): void
+    {
+        $allocation = AdoptionPackage::allocation(100000, 'karhutla');
+        $labels = array_column($allocation, 'label');
+
+        $this->assertContains('Operasional relawan', $labels);
+        $this->assertSame(100000, array_sum(array_column($allocation, 'amount')));
+        $this->assertSame(100, array_sum(array_column($allocation, 'percent')));
+    }
 }

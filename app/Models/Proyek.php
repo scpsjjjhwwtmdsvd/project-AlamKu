@@ -26,6 +26,7 @@ class Proyek extends Model
         'tanggal_mulai_tanam',
         'tanggal_selesai_tanam',
         'status',
+        'tipe_program',
     ];
 
     protected $casts = [

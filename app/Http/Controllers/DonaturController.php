@@ -102,6 +102,7 @@ class DonaturController extends Controller
             'paket' => ['nullable', 'string', 'required_if:mode,paket', Rule::in(array_keys(AdoptionPackage::allForProject($proyek)))],
             'kuantitas' => ['nullable', 'integer', 'min:1', 'max:10', 'required_if:mode,paket'],
             'nominal' => ['nullable', 'integer', 'min:50000', 'max:100000000', 'required_if:mode,nominal'],
+            'operasional_semua' => ['nullable', 'boolean'],
             'metode' => ['required', 'string', Rule::in(array_keys(PaymentMethod::channels()))],
             'bank' => ['nullable', 'string', 'required_if:metode,virtual_account', Rule::in(PaymentMethod::banks())],
             'nomor_rekening' => ['nullable', 'string', 'required_if:metode,virtual_account', 'min:6', 'max:24', 'regex:/^[0-9]+$/'],
@@ -141,23 +142,48 @@ class DonaturController extends Controller
             'nomor_hp' => 'nomor HP',
         ]);
 
-        $mode = $data['mode'] ?? 'paket';
+        $isKarhutla = $proyek->tipe_program === 'karhutla';
+        $mode = $data['mode'] ?? ($isKarhutla ? 'nominal' : 'paket');
+
+        if ($isKarhutla && ($mode !== 'nominal' || ! empty($data['paket']))) {
+            throw ValidationException::withMessages([
+                'mode' => 'Kampanye karhutla hanya menerima donasi nominal.',
+            ]);
+        }
+
+        $operasionalSemua = $isKarhutla && (bool) ($data['operasional_semua'] ?? false);
         $quantity = 1;
         $remainder = 0;
 
         if ($mode === 'nominal') {
-            $package = AdoptionPackage::custom((int) $data['nominal'], $proyek);
+            $custom = AdoptionPackage::custom((int) $data['nominal'], $proyek);
 
-            if ($package['trees'] < 1) {
-                throw ValidationException::withMessages([
-                    'nominal' => 'Nominal belum cukup untuk satu bibit pada proyek ini.',
-                ]);
+            if ($operasionalSemua) {
+                // Seluruh nominal untuk kegiatan relawan, tanpa bibit.
+                $package = [
+                    'key' => 'relawan',
+                    'name' => 'Donasi relawan',
+                    'trees' => 0,
+                    'price' => (int) $data['nominal'],
+                    'price_per_tree' => $custom['price_per_tree'],
+                    'remainder' => 0,
+                ];
+                $treeCount = 0;
+                $totalPrice = $package['price'];
+                $hargaPerBibit = 0;
+            } else {
+                if ($custom['trees'] < 1) {
+                    throw ValidationException::withMessages([
+                        'nominal' => 'Nominal belum cukup untuk satu bibit pada proyek ini.',
+                    ]);
+                }
+
+                $package = $custom;
+                $treeCount = $custom['trees'];
+                $totalPrice = $custom['price'];
+                $remainder = $custom['remainder'];
+                $hargaPerBibit = $custom['price_per_tree'];
             }
-
-            $treeCount = $package['trees'];
-            $totalPrice = $package['price'];
-            $remainder = $package['remainder'];
-            $hargaPerBibit = $package['price_per_tree'];
         } else {
             $package = AdoptionPackage::findForProject($data['paket'], $proyek);
 
@@ -186,7 +212,7 @@ class DonaturController extends Controller
             default => 'QRIS Simulasi AlamKu',
         };
 
-        $order = DB::transaction(function () use ($request, $proyek, $package, $mode, $quantity, $treeCount, $totalPrice, $remainder, $hargaPerBibit, $method, $methodLabel, $provider, $source): PesananAdopsi {
+        $order = DB::transaction(function () use ($request, $proyek, $package, $mode, $quantity, $treeCount, $totalPrice, $remainder, $hargaPerBibit, $isKarhutla, $operasionalSemua, $method, $methodLabel, $provider, $source): PesananAdopsi {
             // Kunci baris proyek agar dua donatur yang membayar bersamaan tidak
             // dapat melampaui kuota bibit.
             $lockedProyek = Proyek::query()->lockForUpdate()->find($proyek->id);
@@ -199,11 +225,20 @@ class DonaturController extends Controller
 
             $remaining = max(0, (int) $lockedProyek->kuota_bibit - (int) $lockedProyek->bibit_dipesan);
 
-            if ($lockedProyek->status !== 'aktif' || $remaining < $treeCount) {
+            $statusOk = $lockedProyek->status === 'aktif'
+                || ($operasionalSemua && $lockedProyek->status === 'penuh');
+
+            if (! $statusOk) {
                 throw ValidationException::withMessages([
                     'paket' => $remaining < 1
                         ? 'Program ini sedang tidak menerima adopsi baru.'
                         : 'Sisa kuota program ini hanya '.number_format($remaining, 0, ',', '.').' bibit. Kurangi nominal atau jumlah paket.',
+                ]);
+            }
+
+            if ($treeCount > $remaining) {
+                throw ValidationException::withMessages([
+                    'paket' => 'Sisa kuota program ini hanya '.number_format($remaining, 0, ',', '.').' bibit. Kurangi nominal atau jumlah paket.',
                 ]);
             }
 
@@ -240,8 +275,10 @@ class DonaturController extends Controller
                     'kuantitas' => $quantity,
                     'nominal' => $totalPrice,
                     'sisa' => $remainder,
+                    'tipe' => $isKarhutla ? 'karhutla' : 'konservasi',
+                    'operasional' => $operasionalSemua,
                     'jumlah_bibit' => $treeCount,
-                    'alokasi' => AdoptionPackage::allocation($totalPrice),
+                    'alokasi' => AdoptionPackage::allocation($totalPrice, $isKarhutla ? 'karhutla' : null),
                 ],
             ]);
 
@@ -268,7 +305,9 @@ class DonaturController extends Controller
                 'remainder' => $remainder,
                 'trees' => $treeCount,
                 'total' => $totalPrice,
-                'allocation' => AdoptionPackage::allocation($totalPrice),
+                'karhutla' => $isKarhutla,
+                'operasional' => $operasionalSemua,
+                'allocation' => AdoptionPackage::allocation($totalPrice, $isKarhutla ? 'karhutla' : null),
                 'payment_method' => $methodLabel,
                 'payment_source' => $source,
                 'demo' => true,

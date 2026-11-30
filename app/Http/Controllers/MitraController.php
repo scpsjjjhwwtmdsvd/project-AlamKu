@@ -311,7 +311,7 @@ class MitraController extends Controller
                     'rencana' => (int) $item['amount'],
                     'realisasi' => 0,
                     'keterangan' => 'Alokasi otomatis dari donasi terkonfirmasi.',
-                ], AdoptionPackage::allocation($received)),
+                ], AdoptionPackage::allocation($received, $project->tipe_program === 'karhutla' ? 'karhutla' : null)),
                 'derived' => true,
             ];
         }
