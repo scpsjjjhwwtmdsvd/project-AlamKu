@@ -71,13 +71,16 @@
                 <a href="{{ route('register') }}">Daftar sebagai donatur atau mitra tani</a>
             </p>
 
-            <div class="demo-box">
-                <span class="demo-label">Akun demo</span>
-                <div class="demo-row"><span>Donatur</span><code>donatur@alamku.test</code></div>
-                <div class="demo-row"><span>Mitra Tani</span><code>mitra@alamku.test</code></div>
-                <div class="demo-row"><span>Admin</span><code>admin@alamku.test</code></div>
-                <div class="demo-row"><span>Kata sandi</span><code>password</code></div>
-            </div>
+            {{-- Kotak akun demo hanya tampil saat pengembangan, tidak di produksi. --}}
+            @if (app()->environment('local', 'testing'))
+                <div class="demo-box">
+                    <span class="demo-label">Akun demo</span>
+                    <div class="demo-row"><span>Donatur</span><code>donatur@alamku.test</code></div>
+                    <div class="demo-row"><span>Mitra Tani</span><code>mitra@alamku.test</code></div>
+                    <div class="demo-row"><span>Admin</span><code>admin@alamku.test</code></div>
+                    <div class="demo-row"><span>Kata sandi</span><code>password</code></div>
+                </div>
+            @endif
         </div>
     </section>
 @endsection

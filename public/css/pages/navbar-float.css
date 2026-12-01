@@ -576,15 +576,33 @@ html:has(.site-header-float) {
         padding: 10px 12px 0;
     }
 
+    /* Navbar float memakai grid 3 kolom, jadi order, flex, dan margin dari
+       header lama harus dinetralkan agar susunannya tidak tertukar. */
+    .site-header-float .nav-links {
+        order: 0;
+        flex: none;
+        margin-left: 0;
+    }
+
+    .site-header-float .header-actions {
+        order: 0;
+        margin-left: 0;
+    }
+
     .site-header-float .header-inner {
-        /* Tetap satu baris; menu digeser horizontal di dalam pill. */
+        /* Tetap satu baris; menu digeser horizontal di dalam pill.
+           Kolom tengah memakai minmax(0, 1fr) agar bisa menyusut dan
+           tidak mendorong navbar keluar layar. */
         width: 100%;
-        gap: 10px;
+        gap: 8px;
         padding: 6px 12px;
+        grid-template-columns: auto minmax(0, 1fr) auto;
     }
 
     .site-header-float .nav-links {
         width: auto;
+        min-width: 0;
+        max-width: 100%;
         overflow-x: auto;
         padding-bottom: 0;
         scrollbar-width: none;
@@ -621,12 +639,24 @@ html:has(.site-header-float) {
         font-size: 15.5px;
     }
 
+    /* Di layar sempit, teks logo disembunyikan agar menu punya ruang. */
+    .site-header-float .logo-text {
+        display: none;
+    }
+
+    .site-header-float .logo-mark {
+        width: 30px;
+        height: 30px;
+    }
+
     .site-header-float .nav-links > a {
         padding: 7px 10px;
+        font-size: 11px;
     }
 
     .site-header-float .header-actions .btn {
         padding: 0 12px;
+        font-size: 11px;
     }
 }
 
