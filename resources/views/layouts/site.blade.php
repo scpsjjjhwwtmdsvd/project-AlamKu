@@ -43,7 +43,6 @@
                 <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Beranda</a>
                 <a href="{{ route('program.index') }}" class="{{ request()->routeIs('program.*') ? 'active' : '' }}">Program</a>
                 <a href="{{ route('impact') }}" class="{{ request()->routeIs('impact') ? 'active' : '' }}">Dampak</a>
-                <a href="{{ route('home') }}#tentang">Tentang</a>
             </nav>
 
             <div class="header-actions">
