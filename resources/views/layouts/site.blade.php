@@ -70,7 +70,7 @@
                     </details>
                 @else
                     <a class="btn btn-ghost" href="{{ route('login') }}">Masuk</a>
-                    <a class="btn btn-dark" href="{{ route('register') }}">Jadi Donatur</a>
+                    <a class="btn btn-dark" href="{{ route('register') }}">Daftar</a>
                 @endauth
             </div>
         </div>
