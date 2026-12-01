@@ -25,10 +25,21 @@ Route::get('/program', [ProgramController::class, 'index'])->name('program.index
 Route::get('/program/{proyek}', [ProgramController::class, 'show'])->name('program.show');
 Route::get('/dampak', [ImpactController::class, 'index'])->name('impact');
 
+// Halaman masuk/daftar menangani redirect sendiri lewat controller
+// (pengguna yang sudah login diarahkan ke dasbornya, bukan ke beranda).
 Route::get('/masuk', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/masuk', [AuthController::class, 'login'])->name('login.attempt');
+
+// Rate limit mencegah brute force kata sandi dan spam pendaftaran.
+Route::post('/masuk', [AuthController::class, 'login'])
+    ->middleware('throttle:5,1')
+    ->name('login.attempt');
+
 Route::get('/daftar', [AuthController::class, 'showRegister'])->name('register');
-Route::post('/daftar', [AuthController::class, 'register'])->name('register.store');
+
+Route::post('/daftar', [AuthController::class, 'register'])
+    ->middleware('throttle:3,1')
+    ->name('register.store');
+
 Route::post('/keluar', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 Route::middleware(['auth', 'role:donatur'])->group(function (): void {
