@@ -6,7 +6,7 @@
     <section class="portal-hero portal-hero-slim" data-role="donatur">
         <div class="portal-hero-copy">
             <h1>Semua adopsi Anda.</h1>
-            <p>Pantau status pesanan, batas pembayaran, dan nilai kontribusi dari setiap program.</p>
+            <p>Pantau status pesanan, tanggal konfirmasi, dan nilai kontribusi dari setiap program.</p>
         </div>
         <div class="hero-side-actions">
             <a class="btn btn-light" href="{{ route('program.index') }}">Adopsi program baru</a>
@@ -31,7 +31,7 @@
         </div>
     </section>
 
-    <p class="section-label">Daftar pesanan</p>
+    <p class="section-label section-label-spaced">Daftar pesanan</p>
 
     <div class="data-card">
         @if ($orders->isEmpty())
@@ -52,7 +52,7 @@
                             <th>Bibit</th>
                             <th>Total</th>
                             <th>Status</th>
-                            <th>Batas Bayar</th>
+                            <th>Tanggal Konfirmasi</th>
                             <th>Aksi</th>
                         </tr>
                     </thead>
@@ -66,7 +66,7 @@
                                 <td data-label="Status">
                                     <span class="status-badge status-{{ $order->status }}">{{ \Illuminate\Support\Str::headline($order->status) }}</span>
                                 </td>
-                                <td data-label="Batas Bayar">{{ $order->batas_bayar?->format('d M Y H:i') ?? '-' }}</td>
+                                <td data-label="Tanggal Konfirmasi">{{ $order->dikonfirmasi_pada?->format('d M Y H:i') ?? '-' }}</td>
                                 <td data-label="Aksi">
                                     <div class="actions">
                                         <a class="btn btn-sm" href="{{ route('akun.adoptions.show', $order->id) }}">Lihat</a>

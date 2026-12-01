@@ -706,10 +706,11 @@ textarea {
     position: relative;
     overflow: hidden;
     display: flex;
-    align-items: flex-end;
+    /* Konten di tengah agar judul tidak menggantung jauh di bawah. */
+    align-items: center;
     justify-content: space-between;
     gap: 26px;
-    min-height: 330px;
+    min-height: 250px;
     margin-bottom: 30px;
     padding: clamp(26px, 4vw, 44px);
     border-radius: 30px;
@@ -753,7 +754,7 @@ textarea {
 }
 
 .admin-hero.slim {
-    min-height: 245px;
+    min-height: 190px;
 }
 
 .admin-hero h1 {
