@@ -140,6 +140,36 @@ class PublicLayoutTest extends TestCase
         );
     }
 
+    public function test_navbar_has_no_tentang_link(): void
+    {
+        // "Tentang" dihapus dari navbar karena tidak berguna; bagiannya tetap
+        // bisa diakses lewat tautan di footer.
+        foreach ([route('home'), route('program.index'), route('impact')] as $url) {
+            $response = $this->get($url)->assertOk();
+
+            $nav = $this->navBarHtml((string) $response->getContent());
+
+            $this->assertStringNotContainsString('Tentang', $nav, 'Navbar masih memuat tautan Tentang: '.$url);
+        }
+    }
+
+    public function test_footer_still_links_to_tentang_section(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('#tentang', false);
+    }
+
+    /**
+     * Ambil hanya potongan HTML di dalam <nav class="nav-links">.
+     */
+    private function navBarHtml(string $html): string
+    {
+        preg_match('/<nav class="nav-links".*?<\/nav>/s', $html, $matches);
+
+        return $matches[0] ?? '';
+    }
+
     public function test_guest_navbar_keeps_login_and_register_buttons(): void
     {
         $response = $this->get(route('home'))->assertOk();
