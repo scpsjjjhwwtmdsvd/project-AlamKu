@@ -182,6 +182,29 @@ class PublicLayoutTest extends TestCase
         );
     }
 
+    public function test_mobile_navbar_stays_on_one_row(): void
+    {
+        $css = (string) file_get_contents(public_path('css/pages/navbar-float.css'));
+
+        // Di layar sempit navbar wajib satu baris: kolom samping memakai
+        // max-content (bukan auto yang bisa menyusut jadi 0) dan menu tidak
+        // boleh melipat ke baris kedua.
+        $this->assertMatchesRegularExpression(
+            '/@media \(max-width: 980px\)[\s\S]*?grid-template-columns:\s*max-content\s+minmax\(0,\s*1fr\)\s+max-content/s',
+            $css
+        );
+
+        $this->assertMatchesRegularExpression(
+            '/\.site-header-float \.nav-links\s*\{[^}]*flex-wrap:\s*nowrap/s',
+            $css
+        );
+
+        $this->assertMatchesRegularExpression(
+            '/\.site-header-float \.nav-links > a\s*\{[^}]*flex:\s*0 0 auto/s',
+            $css
+        );
+    }
+
     public function test_no_ruang_wording_in_the_interface(): void
     {
         $admin = User::query()->where('email', 'admin@alamku.test')->firstOrFail();

@@ -183,6 +183,8 @@
 .site-header-float .nav-links {
     gap: 2px;
     justify-self: center;
+    /* Menu selalu satu baris; ruang sempit ditangani dengan geser horizontal. */
+    flex-wrap: nowrap;
 }
 
 .site-header-float .nav-links > a {
@@ -492,13 +494,18 @@ body.portal:has(.site-header-float) {
 @media (max-width: 980px) {
     .site-header-float.is-portal .header-inner {
         width: 100%;
-        gap: 10px;
-        padding: 6px 12px;
+        gap: 8px;
+        padding: 6px 10px;
+        grid-template-columns: max-content minmax(0, 1fr) max-content;
     }
 
     .site-header-float.is-portal .nav-links {
         width: auto;
+        min-width: 0;
+        max-width: 100%;
+        flex-wrap: nowrap;
         overflow-x: auto;
+        overflow-y: hidden;
         scrollbar-width: none;
         -webkit-overflow-scrolling: touch;
     }
@@ -509,6 +516,8 @@ body.portal:has(.site-header-float) {
 
     .site-header-float.is-portal .nav-links > a,
     .site-header-float.is-portal .nav-drop > summary {
+        flex: 0 0 auto;
+        white-space: nowrap;
         padding: 7px 11px;
         font-size: 11px;
     }
@@ -590,23 +599,33 @@ html:has(.site-header-float) {
     }
 
     .site-header-float .header-inner {
-        /* Tetap satu baris; menu digeser horizontal di dalam pill.
-           Kolom tengah memakai minmax(0, 1fr) agar bisa menyusut dan
-           tidak mendorong navbar keluar layar. */
+        /* Satu baris: logo | menu (boleh digeser) | aksi.
+           Kolom tengah 1fr agar menu mengisi sisa ruang, kolom samping
+           memakai max-content supaya logo dan avatar tidak terhimpit. */
         width: 100%;
         gap: 8px;
-        padding: 6px 12px;
-        grid-template-columns: auto minmax(0, 1fr) auto;
+        padding: 6px 10px;
+        grid-template-columns: max-content minmax(0, 1fr) max-content;
+        flex-wrap: nowrap;
     }
 
     .site-header-float .nav-links {
         width: auto;
         min-width: 0;
         max-width: 100%;
+        /* Menu harus satu baris; bila tidak muat, digeser horizontal. */
+        flex-wrap: nowrap;
         overflow-x: auto;
+        overflow-y: hidden;
         padding-bottom: 0;
         scrollbar-width: none;
         -webkit-overflow-scrolling: touch;
+    }
+
+    .site-header-float .nav-links > a {
+        /* Jangan pernah menyusut atau turun baris. */
+        flex: 0 0 auto;
+        white-space: nowrap;
     }
 
     .site-header-float .nav-links::-webkit-scrollbar {
@@ -635,10 +654,6 @@ html:has(.site-header-float) {
 }
 
 @media (max-width: 640px) {
-    .site-header-float .logo-text {
-        font-size: 15.5px;
-    }
-
     /* Di layar sempit, teks logo disembunyikan agar menu punya ruang. */
     .site-header-float .logo-text {
         display: none;
@@ -649,14 +664,18 @@ html:has(.site-header-float) {
         height: 30px;
     }
 
-    .site-header-float .nav-links > a {
-        padding: 7px 10px;
-        font-size: 11px;
+    /* Padding dan huruf dikecilkan agar lebih banyak menu terlihat
+       tanpa harus digeser. */
+    .site-header-float .nav-links > a,
+    .site-header-float.is-portal .nav-links > a,
+    .site-header-float.is-portal .nav-drop > summary {
+        padding: 7px 9px;
+        font-size: 10.5px;
     }
 
     .site-header-float .header-actions .btn {
-        padding: 0 12px;
-        font-size: 11px;
+        padding: 0 11px;
+        font-size: 10.5px;
     }
 }
 
