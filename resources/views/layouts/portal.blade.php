@@ -3,8 +3,8 @@
 
     $roleMeta = [
         'donatur' => [
-            'label' => 'Ruang Donatur',
-            'short' => 'Ruang Donatur',
+            'label' => 'Dasbor Donatur',
+            'short' => 'Donatur',
             'tagline' => 'Pantau adopsi, pohon, dan dampak kontribusi Anda.',
             'home' => 'akun.dashboard',
             'profile' => 'akun.profile',
@@ -16,8 +16,8 @@
             ],
         ],
         'mitra' => [
-            'label' => 'Ruang Tani',
-            'short' => 'Ruang Tani',
+            'label' => 'Dasbor Tani',
+            'short' => 'Tani',
             'tagline' => 'Kelola proyek, pohon, dan laporan lapangan kelompok Anda.',
             'home' => 'mitra.dashboard',
             'profile' => 'mitra.profile',

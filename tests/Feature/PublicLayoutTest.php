@@ -129,7 +129,7 @@ class PublicLayoutTest extends TestCase
 
         $response = $this->actingAs($donatur)->get(route('home'))->assertOk();
 
-        // Avatar profil menggantikan tombol "Ruang ..." dan "Keluar".
+        // Avatar profil menggantikan tombol dasbor dan "Keluar".
         $response->assertSee('class="user-chip"', false);
         $response->assertSee('aria-label="Menu akun', false);
         $response->assertSee('js/user-menu.js');
@@ -158,6 +158,36 @@ class PublicLayoutTest extends TestCase
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('#tentang', false);
+    }
+
+    public function test_no_ruang_wording_in_the_interface(): void
+    {
+        $admin = User::query()->where('email', 'admin@alamku.test')->firstOrFail();
+        $mitra = User::query()->where('email', 'mitra@alamku.test')->firstOrFail();
+        $donatur = User::query()->where('email', 'donatur@alamku.test')->firstOrFail();
+
+        $pages = [
+            [null, route('home')],
+            [null, route('program.index')],
+            [null, route('impact')],
+            [null, route('login')],
+            [null, route('register')],
+            [$donatur, route('akun.dashboard')],
+            [$mitra, route('mitra.dashboard')],
+            [$admin, route('admin.dashboard')],
+        ];
+
+        foreach ($pages as [$user, $url]) {
+            $request = $user ? $this->actingAs($user) : $this;
+
+            $response = $request->get($url)->assertOk();
+
+            $this->assertStringNotContainsString(
+                'Ruang',
+                $response->getContent(),
+                'Kata "Ruang" masih muncul di antarmuka: '.$url
+            );
+        }
     }
 
     /**

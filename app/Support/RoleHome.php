@@ -22,9 +22,9 @@ final class RoleHome
     public static function label(?string $role): string
     {
         return match ($role) {
-            'admin' => 'Ruang Admin',
-            'mitra' => 'Ruang Tani',
-            default => 'Ruang Donatur',
+            'admin' => 'Dasbor Admin',
+            'mitra' => 'Dasbor Tani',
+            default => 'Dasbor Donatur',
         };
     }
 }

@@ -198,7 +198,7 @@
 
             <p class="auth-switch">
                 Sudah punya akun?
-                <a href="{{ route('login') }}">Masuk ke ruang kerja</a>
+                <a href="{{ route('login') }}">Masuk</a>
             </p>
         </div>
     </section>

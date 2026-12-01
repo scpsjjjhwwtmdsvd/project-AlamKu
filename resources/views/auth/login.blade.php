@@ -13,7 +13,7 @@
             <h2>Setiap pohon punya cerita. Mulai dari sini.</h2>
             <p>
                 Masuk untuk memantau adopsi, mengelola kelompok tani, atau
-                memverifikasi data konservasi di ruang kerja yang sesuai.
+                memverifikasi data konservasi sesuai peran Anda.
             </p>
 
             <div class="auth-role-grid">
@@ -23,7 +23,7 @@
                     <small>Lihat pohon dan laporan dari kontribusi Anda.</small>
                 </div>
                 <div class="auth-role-card">
-                    <span class="role-chip role-chip-mitra">Ruang Tani</span>
+                    <span class="role-chip role-chip-mitra">Mitra Tani</span>
                     <strong>Kelola lapangan</strong>
                     <small>Proyek, pohon, dan laporan kelompok tani.</small>
                 </div>
@@ -63,7 +63,7 @@
                     Ingat saya di perangkat ini
                 </label>
 
-                <button class="btn btn-dark btn-lg" type="submit" style="width:100%">Masuk ke ruang kerja</button>
+                <button class="btn btn-dark btn-lg" type="submit" style="width:100%">Masuk</button>
             </form>
 
             <p class="auth-switch">

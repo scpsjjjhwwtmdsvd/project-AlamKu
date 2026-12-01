@@ -201,11 +201,11 @@
 }
 
 /* Avatar profil menggantikan tombol "Ruang ..." dan "Keluar". */
-.site-header-float .user-menu {
+.site-header-float:not(.is-portal) .user-menu {
     position: relative;
 }
 
-.site-header-float .user-chip {
+.site-header-float:not(.is-portal) .user-chip {
     display: grid;
     place-items: center;
     width: 36px;
@@ -221,12 +221,12 @@
         transform 0.25s ease;
 }
 
-.site-header-float .user-chip:hover {
+.site-header-float:not(.is-portal) .user-chip:hover {
     border-color: rgba(20, 61, 43, 0.32);
     transform: translateY(-1px);
 }
 
-.site-header-float .user-chip .avatar {
+.site-header-float:not(.is-portal) .user-chip .avatar {
     width: 28px;
     height: 28px;
     border-radius: 50%;
@@ -237,7 +237,7 @@
     letter-spacing: 0.04em;
 }
 
-.site-header-float .user-panel {
+.site-header-float:not(.is-portal) .user-panel {
     right: 0;
 }
 
@@ -431,9 +431,16 @@ body.portal:has(.site-header-float) {
 
 /* Chip pengguna dan notifikasi dirapatkan mengikuti tinggi pill. */
 .site-header-float.is-portal .user-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    height: auto;
     padding: 3px 10px 3px 3px;
-    border-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 999px;
     background: transparent;
+    cursor: pointer;
 }
 
 .site-header-float.is-portal .user-chip:hover {
