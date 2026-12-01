@@ -142,11 +142,12 @@ class PublicLayoutTest extends TestCase
 
     public function test_guest_navbar_keeps_login_and_register_buttons(): void
     {
-        $this->get(route('home'))
-            ->assertOk()
-            ->assertSee('Masuk')
-            ->assertSee('Jadi Donatur')
-            ->assertDontSee('user-chip', false);
+        $response = $this->get(route('home'))->assertOk();
+
+        $response->assertSee('Masuk')
+            ->assertSee('Daftar')
+            ->assertDontSee('user-chip', false)
+            ->assertDontSee('Jadi Donatur');
     }
 
     public function test_white_hero_navbar_rules_are_limited_to_public_pages(): void
