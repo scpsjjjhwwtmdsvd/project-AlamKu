@@ -221,21 +221,24 @@ body[data-role='admin'] {
     align-items: center;
     justify-content: space-between;
     gap: 28px;
-    min-height: 320px;
+    /* Tinggi ikut membesar di layar lebar agar kartu tidak gepeng.
+       Memakai vw (lebar layar) karena % di sini mengacu ke tinggi induk. */
+    min-height: clamp(420px, 44vw, 640px);
     margin-bottom: 20px;
-    padding: clamp(26px, 4vw, 46px);
+    padding: clamp(30px, 4.4vw, 54px);
     border-radius: 30px;
     background-position: center;
     background-size: cover;
     color: #fff;
 }
 
-/* Varian ringkas: tingginya mengikuti isi, bukan tinggi tetap yang
-   menyisakan ruang kosong di atas judul. */
+/* Varian ringkas: tidak setinggi hero utama, tapi tetap punya tinggi
+   minimum yang wajar agar kartu tidak gepeng. Konten tetap di tengah
+   sehingga tidak ada ruang kosong menganga. */
 .portal-hero-slim {
-    min-height: 0;
-    padding-top: clamp(24px, 3.4vw, 38px);
-    padding-bottom: clamp(24px, 3.4vw, 38px);
+    min-height: clamp(220px, 24vw, 300px);
+    padding-top: clamp(26px, 3.6vw, 42px);
+    padding-bottom: clamp(26px, 3.6vw, 42px);
 }
 
 .portal-hero-copy {
