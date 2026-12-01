@@ -18,7 +18,7 @@
                 <h1>{{ $kelompok->nama_kelompok }}</h1>
                 <p>
                     Selamat datang, {{ $firstName }}. Kelola proyek, pohon, dan laporan
-                    lapangan kelompok Anda dari satu ruang kerja.
+                    lapangan kelompok Anda dari satu dasbor.
                 </p>
                 <div class="hero-actions">
                     <a class="btn btn-light" href="{{ route('mitra.projects') }}">Lihat proyek</a>

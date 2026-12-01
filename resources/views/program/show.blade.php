@@ -534,7 +534,7 @@
                         <div class="adopt-closed">
                             <strong>Khusus donatur.</strong>
                             <span>Anda masuk sebagai {{ auth()->user()->role }}. Adopsi pohon dilakukan melalui akun donatur.</span>
-                            <a class="btn" href="{{ route(\App\Support\RoleHome::routeName(auth()->user()->role)) }}">Buka ruang kerja</a>
+                            <a class="btn" href="{{ route(\App\Support\RoleHome::routeName(auth()->user()->role)) }}">Buka dasbor</a>
                         </div>
                     @endif
                 @else

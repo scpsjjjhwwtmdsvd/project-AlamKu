@@ -23,7 +23,7 @@ class EnsureRole
         if (! in_array($user->role, $roles, true)) {
             return redirect()
                 ->route(RoleHome::routeName($user->role))
-                ->with('error', 'Halaman tersebut khusus untuk peran lain. Anda diarahkan ke ruang kerja Anda.');
+                ->with('error', 'Halaman tersebut khusus untuk peran lain. Anda diarahkan ke dasbor Anda.');
         }
 
         return $next($request);

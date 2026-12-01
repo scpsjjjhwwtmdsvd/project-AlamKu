@@ -136,14 +136,14 @@
                 <h2 class="display">Satu ekosistem, <em>tiga peran</em>.</h2>
             </div>
             <p>
-                Donatur, mitra tani, dan admin punya ruang kerja masing-masing.
+                Donatur, mitra tani, dan admin punya dasbornya sendiri.
                 Datanya terhubung, tampilannya tetap satu bahasa desain.
             </p>
         </div>
 
         <div class="role-portal-grid">
             <article class="role-portal-card role-portal-donatur">
-                <span class="role-chip role-chip-donatur">Ruang Donatur</span>
+                <span class="role-chip role-chip-donatur">Donatur</span>
                 <h3>Adopsi & pantau.</h3>
                 <p>Pilih program, lihat pohon yang Anda dukung, dan ikuti setiap laporan pertumbuhannya.</p>
                 <ul>
@@ -155,7 +155,7 @@
             </article>
 
             <article class="role-portal-card role-portal-mitra">
-                <span class="role-chip role-chip-mitra">Ruang Tani</span>
+                <span class="role-chip role-chip-mitra">Mitra Tani</span>
                 <h3>Kelola lapangan.</h3>
                 <p>Kelola profil kelompok, proyek yang diampu, pohon, dan laporan kondisi di lapangan.</p>
                 <ul>
@@ -167,7 +167,7 @@
             </article>
 
             <article class="role-portal-card role-portal-admin">
-                <span class="role-chip role-chip-admin">Ruang Admin</span>
+                <span class="role-chip role-chip-admin">Admin</span>
                 <h3>Verifikasi data.</h3>
                 <p>Satu konsol untuk seluruh modul: program, adopsi, pembayaran, pohon, dan laporan.</p>
                 <ul>
@@ -259,7 +259,7 @@
             <div class="step-card">
                 <span>02</span>
                 <h3>Adopsi bibit</h3>
-                <p>Pilih paket adopsi. Pesanan tersimpan di ruang donatur beserta rincian pembayarannya.</p>
+                <p>Pilih paket adopsi. Pesanan tersimpan di akun donatur beserta rincian pembayarannya.</p>
             </div>
             <div class="step-card">
                 <span>03</span>

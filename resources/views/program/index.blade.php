@@ -131,7 +131,7 @@
             <div class="step-card">
                 <span>02</span>
                 <h3>Adopsi bibit</h3>
-                <p>Pilih paket adopsi. Pesanan akan tersimpan di ruang donatur beserta rincian pembayaran dan alokasi dana.</p>
+                <p>Pilih paket adopsi. Pesanan akan tersimpan di akun donatur beserta rincian pembayaran dan alokasi dana.</p>
             </div>
             <div class="step-card">
                 <span>03</span>
@@ -146,7 +146,7 @@
             <h2 class="display">Satu pohon cukup untuk <em>memulai</em>.</h2>
         </div>
         @auth
-            <a class="btn btn-light btn-lg" href="{{ route(\App\Support\RoleHome::routeName(auth()->user()->role)) }}">Buka ruang kerja</a>
+            <a class="btn btn-light btn-lg" href="{{ route(\App\Support\RoleHome::routeName(auth()->user()->role)) }}">Buka dasbor</a>
         @else
             <a class="btn btn-light btn-lg" href="{{ route('register') }}">Daftar sebagai donatur</a>
         @endauth
