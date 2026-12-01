@@ -160,6 +160,28 @@ class PublicLayoutTest extends TestCase
             ->assertSee('#tentang', false);
     }
 
+    public function test_navbar_menu_is_centered_on_every_page(): void
+    {
+        $css = (string) file_get_contents(public_path('css/pages/navbar-float.css'));
+
+        // Grid 1fr auto 1fr membuat kolom kiri-kanan sama lebar sehingga menu
+        // benar-benar di tengah. Sebelumnya space-between membuat menu bergeser
+        // karena logo lebih sempit dari tombol kanan.
+        $this->assertMatchesRegularExpression(
+            '/\.site-header-float \.header-inner\s*\{[^}]*display:\s*grid[^}]*grid-template-columns:\s*[^;]*auto[^;]*1fr/s',
+            $css
+        );
+
+        // Padding kiri dan kanan harus sama supaya titik tengahnya tepat.
+        $this->assertStringNotContainsString('padding: 6px 7px 6px 14px', $css);
+        $this->assertStringNotContainsString('padding: 6px 7px 6px 12px', $css);
+
+        $this->assertMatchesRegularExpression(
+            '/\.site-header-float \.nav-links\s*\{[^}]*justify-self:\s*center/s',
+            $css
+        );
+    }
+
     public function test_no_ruang_wording_in_the_interface(): void
     {
         $admin = User::query()->where('email', 'admin@alamku.test')->firstOrFail();
