@@ -2,15 +2,18 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('proyek', function (Blueprint $table) {
-            $table->string('tipe_program', 20)->default('konservasi')->after('status');
-        });
+        if (! Schema::hasColumn('proyek', 'tipe_program')) {
+            Schema::table('proyek', function (Blueprint $table) {
+                $table->string('tipe_program', 20)->default('konservasi')->after('status');
+            });
+        }
 
         // Data lama bertipe karhutla mengikuti pola judul kampanye.
         DB::table('proyek')
@@ -20,8 +23,10 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('proyek', function (Blueprint $table) {
-            $table->dropColumn('tipe_program');
-        });
+        if (Schema::hasColumn('proyek', 'tipe_program')) {
+            Schema::table('proyek', function (Blueprint $table) {
+                $table->dropColumn('tipe_program');
+            });
+        }
     }
 };
