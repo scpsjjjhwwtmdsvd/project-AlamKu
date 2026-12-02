@@ -10,12 +10,6 @@
 
 @section('content')
     @php
-        $projectImages = [
-            'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80',
-            'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=80',
-            'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80',
-            'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1200&q=80',
-        ];
         $minimumAdoption = \App\Support\AdoptionPackage::MINIMUM_TRANSACTION;
     @endphp
 
@@ -91,7 +85,7 @@
                     @endphp
                     <a class="project-card" href="{{ route('program.show', $project) }}">
                         <div class="project-media">
-                            <img src="{{ $projectImages[$loop->index % count($projectImages)] }}" alt="" loading="lazy">
+                            <img src="{{ \App\Support\ProjectImage::for($project, $loop->index) }}" alt="" loading="lazy">
                         </div>
                         <div class="project-body">
                             <span class="pill">{{ ucfirst(str_replace('_', ' ', $project->status)) }}</span>

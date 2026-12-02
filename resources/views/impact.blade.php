@@ -7,15 +7,6 @@
 @endpush
 
 @section('content')
-    @php
-        $projectImages = [
-            'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80',
-            'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=80',
-            'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80',
-            'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1200&q=80',
-        ];
-    @endphp
-
     <section class="impact-hero" data-nav-hero>
         <img
             class="impact-hero-bg"
@@ -69,7 +60,7 @@
                 <a class="project-card" href="{{ route('program.show', $project) }}">
                     <div class="project-media">
                         <img
-                            src="{{ $projectImages[$loop->index % count($projectImages)] }}"
+                            src="{{ \App\Support\ProjectImage::for($project, $loop->index) }}"
                             alt=""
                             loading="lazy"
                         >
