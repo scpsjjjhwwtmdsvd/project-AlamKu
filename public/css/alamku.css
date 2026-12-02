@@ -1,8 +1,3 @@
-/* ============================================================
-   AlamKu — design system
-   Palette & type inspired by editorial travel / conservation UI
-   ============================================================ */
-
 :root {
     --ink: #10251b;
     --forest: #143d2b;
@@ -72,8 +67,6 @@ textarea {
     background: var(--sage);
     color: var(--ink);
 }
-
-/* ---------- Header ---------- */
 
 .site-header {
     position: sticky;
@@ -211,8 +204,6 @@ textarea {
     flex: none;
 }
 
-/* ---------- Buttons ---------- */
-
 .btn {
     display: inline-flex;
     align-items: center;
@@ -294,8 +285,6 @@ textarea {
     background: #fbeceb;
 }
 
-/* ---------- Shared type ---------- */
-
 .display {
     margin: 16px 0 0;
     font-family: var(--font-display);
@@ -314,8 +303,6 @@ textarea {
 .muted {
     color: var(--muted);
 }
-
-/* ---------- Stats ---------- */
 
 .stats-strip {
     position: relative;
@@ -360,8 +347,6 @@ textarea {
     text-transform: uppercase;
 }
 
-/* ---------- Sections ---------- */
-
 .section {
     max-width: 1360px;
     margin: 0 auto;
@@ -384,8 +369,6 @@ textarea {
     font-size: 13.5px;
     line-height: 1.7;
 }
-
-/* ---------- Module cards ---------- */
 
 .module-grid {
     display: grid;
@@ -482,8 +465,6 @@ textarea {
     text-transform: uppercase;
 }
 
-/* ---------- Project cards ---------- */
-
 .project-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -570,8 +551,6 @@ textarea {
     font-size: 10.5px;
 }
 
-/* ---------- Steps ---------- */
-
 .steps-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -605,8 +584,6 @@ textarea {
     font-size: 12.5px;
     line-height: 1.65;
 }
-
-/* ---------- CTA ---------- */
 
 .cta-band {
     position: relative;
@@ -648,8 +625,6 @@ textarea {
     color: #cfe3be;
 }
 
-/* ---------- Footer ---------- */
-
 .site-footer {
     display: flex;
     justify-content: space-between;
@@ -672,8 +647,6 @@ textarea {
 .footer-links a:hover {
     color: var(--ink);
 }
-
-/* ---------- Admin shell ---------- */
 
 .admin-main {
     max-width: 1360px;
@@ -803,8 +776,6 @@ textarea {
     flex-wrap: wrap;
 }
 
-/* ---------- Data table ---------- */
-
 .section-label {
     display: flex;
     align-items: center;
@@ -933,8 +904,6 @@ textarea {
 .pagination .disabled {
     color: #b3ad9e;
 }
-
-/* ---------- Forms ---------- */
 
 .form-layout {
     display: grid;
@@ -1112,8 +1081,6 @@ textarea {
     border-top: 1px solid #eee8db;
 }
 
-/* ---------- Detail ---------- */
-
 .detail-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 320px;
@@ -1187,8 +1154,6 @@ textarea {
 .detail-side .btn {
     width: 100%;
 }
-
-/* ---------- Responsive ---------- */
 
 @media (max-width: 1180px) {
     .module-grid {
@@ -1401,8 +1366,6 @@ textarea {
     }
 }
 
-/* ---------- Header nav centering (desktop) ---------- */
-
 @media (min-width: 981px) {
     .header-inner {
         position: relative;
@@ -1427,8 +1390,6 @@ textarea {
         display: none;
     }
 }
-
-/* ---------- Accessibility polish ---------- */
 
 :where(a, button, summary, [tabindex]):focus-visible {
     outline: 2.5px solid var(--forest-2);

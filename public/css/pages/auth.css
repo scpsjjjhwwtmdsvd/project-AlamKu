@@ -191,8 +191,6 @@
     font-weight: 800;
 }
 
-/* ---------- Responsive ---------- */
-
 @media (max-width: 1240px) {
     .auth-shell {
         margin: 26px 24px 64px;

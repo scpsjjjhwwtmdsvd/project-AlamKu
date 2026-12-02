@@ -1,11 +1,3 @@
-/* ============================================================
-   AlamKu — Beranda publik
-   Khusus untuk resources/views/home.blade.php
-   Dimuat setelah alamku.css & portal.css, jadi aturan di sini menang.
-   ============================================================ */
-
-/* ---------- Landing hero ---------- */
-
 .hero {
     position: relative;
     isolation: isolate;
@@ -81,8 +73,6 @@
     gap: 10px;
     flex-wrap: wrap;
 }
-
-/* ---------- Split / features ---------- */
 
 .split {
     display: grid;
@@ -160,8 +150,6 @@
     line-height: 1.55;
 }
 
-/* ---------- Role portal cards on landing ---------- */
-
 .role-portal-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -235,8 +223,6 @@
     align-self: flex-start;
     margin-top: auto;
 }
-
-/* ---------- Responsive ---------- */
 
 @media (max-width: 1020px) {
     .role-portal-grid {

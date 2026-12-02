@@ -68,8 +68,6 @@
     font-size: 11.5px;
 }
 
-/* ---------- Responsive ---------- */
-
 @media (max-width: 560px) {
     .role-tabs {
         grid-template-columns: 1fr;

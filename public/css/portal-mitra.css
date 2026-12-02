@@ -1,9 +1,3 @@
-/* ============================================================
-   AlamKu — Ruang Mitra Tani (tani)
-   Khusus untuk area /mitra/* (layout: layouts/portal.blade.php)
-   Dimuat setelah alamku.css & portal.css.
-   ============================================================ */
-
 body[data-role='mitra'] {
     --role: #6b8f71;
     --role-deep: #2f5138;

@@ -1,13 +1,3 @@
-/* ============================================================
-   AlamKu — Navbar publik
-   Di posisi atas navbar menyatu dengan kartu hero (transparan,
-   teks putih). Setelah halaman digulir, navbar berubah menjadi
-   pill mengambang berwarna krem.
-
-   Hanya dipakai layouts/site.blade.php lewat .site-header-float,
-   sehingga header admin, mitra, dan donatur tidak berubah.
-   ============================================================ */
-
 .site-header-float {
     /* Melayang di atas gambar hero, bukan mendorong konten ke bawah. */
     position: fixed;
@@ -69,8 +59,6 @@
     max-width: var(--nav-pill, min(1120px, 100%));
     padding: 6px 12px;
 }
-
-/* ---------- Keadaan 1: menempel di hero ---------- */
 
 .site-header-float:not(.is-scrolled):not(.is-portal) .header-inner {
     /* Benar-benar menyatu dengan kartu hero: tanpa border dan latar. */
@@ -134,8 +122,6 @@
     transform: translateY(-1px);
 }
 
-/* ---------- Keadaan 2: pill setelah digulir ---------- */
-
 .site-header-float.is-scrolled .header-inner {
     border: 1px solid rgba(228, 222, 208, 0.85);
     background: rgba(255, 253, 247, 0.86);
@@ -145,8 +131,6 @@
     backdrop-filter: blur(20px) saturate(150%);
     -webkit-backdrop-filter: blur(20px) saturate(150%);
 }
-
-/* ---------- Logo ---------- */
 
 .site-header-float .logo {
     gap: 9px;
@@ -177,8 +161,6 @@
     letter-spacing: 0.2em;
     transition: color 0.3s ease;
 }
-
-/* ---------- Menu tengah ---------- */
 
 .site-header-float .nav-links {
     gap: 2px;
@@ -211,8 +193,6 @@
     border-color: transparent;
     color: var(--cream);
 }
-
-/* ---------- Aksi kanan ---------- */
 
 .site-header-float .header-actions {
     gap: 6px;
@@ -316,12 +296,6 @@
 .site-header-float .header-actions form {
     display: flex;
 }
-
-/* ============================================================
-   Varian portal (donatur, mitra, admin)
-   Tidak punya hero foto, jadi pill selalu tampil dan konten
-   didorong ke bawah agar tidak tertutup.
-   ============================================================ */
 
 body.portal:has(.site-header-float) {
     padding-top: 74px;
@@ -562,8 +536,6 @@ body.portal:has(.site-header-float) {
         display: none;
     }
 }
-
-/* ---------- Responsif ---------- */
 
 /* Navbar melayang menutupi bagian atas saat melompat ke anchor (#tentang). */
 html:has(.site-header-float) {
