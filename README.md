@@ -42,7 +42,7 @@ CSS dan JS tidak melewati Vite — file disajikan langsung dari `public/css` dan
 ## Persiapan
 
 - PHP 8.3+ dan Composer
-- MySQL berjalan (Laragon/XAMPP), sudah buat database `alamku`
+- MySQL berjalan (Laragon/XAMPP), sudah buat database `project-alamku`
 - Node.js dan npm (opsional, hanya untuk formatter)
 
 ## Instalasi
@@ -57,7 +57,7 @@ php artisan db:seed
 
 Isi `.env` minimal:
 
-- `DB_DATABASE=alamku`
+- `DB_DATABASE=project-alamku`
 - `APP_TIMEZONE=Asia/Jakarta`
 
 Seeder menghasilkan **8 pengguna**, **7 proyek** (3 konservasi + 4 karhutla), lengkap dengan lokasi, kelompok tani, pesanan, pohon, dan satu laporan terverifikasi.
@@ -91,7 +91,7 @@ Navbar publik berperilaku dua keadaan: menyatu dengan kartu hero saat halaman di
 php artisan test
 ```
 
-Saat ini **72 test, 321 assertion.** Tes memakai SQLite in-memory, jadi tidak butuh koneksi MySQL.
+Saat ini **99 test, 456 assertion** (Laravel 13, PHP 8.3+). Tes memakai SQLite in-memory, jadi tidak butuh koneksi MySQL.
 
 Cakupan utama:
 
