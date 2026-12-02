@@ -25,11 +25,8 @@ Route::get('/program', [ProgramController::class, 'index'])->name('program.index
 Route::get('/program/{proyek}', [ProgramController::class, 'show'])->name('program.show');
 Route::get('/dampak', [ImpactController::class, 'index'])->name('impact');
 
-// Halaman masuk/daftar menangani redirect sendiri lewat controller
-// (pengguna yang sudah login diarahkan ke dasbornya, bukan ke beranda).
 Route::get('/masuk', [AuthController::class, 'showLogin'])->name('login');
 
-// Rate limit mencegah brute force kata sandi dan spam pendaftaran.
 Route::post('/masuk', [AuthController::class, 'login'])
     ->middleware('throttle:5,1')
     ->name('login.attempt');
