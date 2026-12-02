@@ -265,7 +265,6 @@ class DonaturController extends Controller
                 'status' => 'berhasil',
                 'dibayar_pada' => now(),
                 'data_respons_gateway' => [
-                    'mode' => 'demo',
                     'channel' => $method,
                     'channel_label' => $methodLabel,
                     'sumber' => $source,
