@@ -119,9 +119,6 @@
             @forelse ($reports as $report)
                 @php
                     $photo = $report->fotoGeotag->first();
-                    // Foto hasil unggahan admin disimpan sebagai path relatif
-                    // (uploads/...), bukan URL absolut. Sebelumnya foto seperti
-                    // ini tidak pernah tampil di halaman publik.
                     $photoUrl = $photo?->path
                         ? (\Illuminate\Support\Str::startsWith($photo->path, ['http://', 'https://', '//'])
                             ? $photo->path

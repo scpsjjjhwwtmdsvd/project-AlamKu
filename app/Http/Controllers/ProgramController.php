@@ -20,9 +20,6 @@ class ProgramController extends Controller
             ->whereIn('status', ['aktif', 'penuh'])
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($query) use ($search): void {
-                    // Kolom yang dijanjikan placeholder pencarian: nama program,
-                    // jenis pohon, dan lokasi. Sebelumnya hanya judul/deskripsi
-                    // yang dicari, sehingga "mahoni" atau "Bandung" nihil hasil.
                     $like = '%'.$search.'%';
 
                     $query->where('judul', 'like', $like)
@@ -54,8 +51,6 @@ class ProgramController extends Controller
 
     public function show(Request $request, Proyek $proyek): View
     {
-        // Proyek selesai tetap boleh dilihat sebagai bukti hasil, tetapi
-        // draf/nonaktif tidak boleh tampil di halaman publik.
         abort_unless(in_array($proyek->status, ['aktif', 'penuh', 'selesai'], true), 404);
 
         $proyek->load(['lokasiHutan', 'kelompokTani', 'jenisPohon']);
@@ -67,8 +62,6 @@ class ProgramController extends Controller
 
         $trees = Pohon::query()->where('proyek_id', $proyek->id)->count();
 
-        // Halaman publik hanya boleh menghitung laporan yang sudah diverifikasi,
-        // bukan draf milik mitra.
         $reports = $proyek->laporanLapangan()->where('status', 'terverifikasi')->count();
 
         $myOrder = null;
@@ -99,11 +92,7 @@ class ProgramController extends Controller
         }
 
         $availablePackages = array_filter($packages, static fn (array $package): bool => $package['available']);
-        // Proyek selesai tetap tayang sebagai bukti hasil, tetapi tidak lagi
-        // menerima adopsi.
         $isClosed = $proyek->status === 'selesai';
-        // Konservasi hanya bisa diadopsi saat aktif. Kampanye karhutla tetap
-        // menerima donasi operasional meski kuota bibitnya sudah penuh.
         $canAdopt = ! $isClosed
             && in_array($proyek->status, ['aktif', 'penuh'], true)
             && ($isKarhutla || $availablePackages !== []);

@@ -39,8 +39,6 @@ class Pohon extends Model
         $proyek = $order->proyek;
         $prefix = static::prefixForProject($proyek);
 
-        // Hitung hanya pohon milik proyek ini, supaya pohon dari proyek lain
-        // yang tidak sengaja tertaut ke pesanan tidak mengurangi kuota.
         $existing = static::query()
             ->where('pesanan_id', $order->id)
             ->where('proyek_id', $order->proyek_id)

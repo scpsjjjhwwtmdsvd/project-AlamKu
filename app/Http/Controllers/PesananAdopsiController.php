@@ -74,8 +74,6 @@ class PesananAdopsiController extends CrudController
                 'name' => 'jumlah_bibit',
                 'label' => 'Jumlah Bibit',
                 'type' => 'number',
-                // Donasi operasional karhutla sah bernilai 0 bibit, jadi admin
-                // harus tetap bisa menyimpan pesanan seperti itu.
                 'rules' => ['required', 'integer', 'min:0'],
             ],
             [

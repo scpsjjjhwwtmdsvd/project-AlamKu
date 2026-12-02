@@ -693,7 +693,6 @@
             submitButton.disabled = true;
         }
 
-        // Jeda singkat agar status pemrosesan sempat terbaca sebelum halaman berpindah.
         timer = window.setTimeout(() => {
             form.submit();
         }, 700);

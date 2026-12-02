@@ -25,8 +25,6 @@ class DonaturController extends Controller
         $stats = [
             'adoptions' => (clone $orders)->count(),
             'trees' => Pohon::query()->where('donatur_id', $user->id)->count(),
-            // Hanya pesanan terkonfirmasi yang dihitung sebagai kontribusi;
-            // pesanan batal/kedaluwarsa tidak boleh menambah total.
             'contribution' => (int) (clone $orders)->where('status', 'terkonfirmasi')->sum('total_bayar'),
             'active' => (clone $orders)->whereIn('status', ['menunggu_pembayaran', 'terkonfirmasi'])->count(),
         ];
@@ -161,7 +159,6 @@ class DonaturController extends Controller
             $custom = AdoptionPackage::custom((int) $data['nominal'], $proyek);
 
             if ($operasionalSemua) {
-                // Seluruh nominal untuk kegiatan relawan, tanpa bibit.
                 $package = [
                     'key' => 'relawan',
                     'name' => 'Donasi relawan',
@@ -214,14 +211,9 @@ class DonaturController extends Controller
             default => 'QRIS Simulasi AlamKu',
         };
 
-        // Galat kuota harus menempel pada kolom yang benar-benar tampil.
-        // Pada mode nominal panel paket disembunyikan, sehingga pesan yang
-        // ditempel ke 'paket' tidak akan pernah terlihat donatur.
         $errorKey = $mode === 'nominal' ? 'nominal' : 'paket';
 
         $order = DB::transaction(function () use ($request, $proyek, $package, $mode, $quantity, $treeCount, $totalPrice, $remainder, $hargaPerBibit, $isKarhutla, $operasionalSemua, $errorKey, $method, $methodLabel, $provider, $source): PesananAdopsi {
-            // Kunci baris proyek agar dua donatur yang membayar bersamaan tidak
-            // dapat melampaui kuota bibit.
             $lockedProyek = Proyek::query()->lockForUpdate()->find($proyek->id);
 
             if ($lockedProyek === null) {

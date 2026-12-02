@@ -15,10 +15,7 @@ class HomeController extends Controller
         $stats = [
             ['value' => Proyek::query()->whereIn('status', ['aktif', 'penuh'])->count(), 'label' => 'Program konservasi'],
             ['value' => Pohon::count(), 'label' => 'Pohon terdaftar'],
-            // Hanya pesanan yang benar-benar terkonfirmasi, bukan keranjang
-            // menunggu bayar atau pesanan batal.
             ['value' => PesananAdopsi::query()->where('status', 'terkonfirmasi')->count(), 'label' => 'Adopsi pohon'],
-            // Laporan draf milik mitra tidak boleh dihitung di beranda publik.
             ['value' => LaporanLapangan::query()
                 ->where('status', 'terverifikasi')
                 ->whereHas('proyek', fn ($query) => $query->whereIn('status', ['aktif', 'penuh', 'selesai']))

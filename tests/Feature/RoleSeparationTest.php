@@ -452,8 +452,6 @@ class RoleSeparationTest extends TestCase
             'metode' => 'qris',
         ]);
 
-        // Galat kuota pada mode nominal harus tampil di kolom nominal, karena
-        // panel paket sedang disembunyikan.
         $response->assertSessionHasErrors('nominal');
 
         $this->assertDatabaseMissing('pesanan_adopsi', [

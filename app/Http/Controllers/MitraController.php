@@ -172,8 +172,6 @@ class MitraController extends Controller
             ->where('kelompok_tani_id', $kelompok->id)
             ->exists();
 
-        // Mitra yang belum punya lokasi hutan tetap bisa membuat proyek dengan
-        // mengisi data lokasi baru langsung di form yang sama.
         $useNewLocation = $request->boolean('new_location') || ! $hasLocations;
 
         $rules = [

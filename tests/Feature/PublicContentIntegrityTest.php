@@ -133,8 +133,6 @@ class PublicContentIntegrityTest extends TestCase
     {
         $donatur = User::query()->where('email', 'donatur@alamku.test')->firstOrFail();
 
-        // Sisipkan donasi karhutla supaya ringkasan menggabungkan dua profil
-        // alokasi (konservasi dan karhutla) sekaligus.
         $karhutla = Proyek::query()->where('judul', 'Pulihkan Hutan Terbakar Kalimantan')->firstOrFail();
 
         PesananAdopsi::query()->create([

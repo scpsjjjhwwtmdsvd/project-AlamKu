@@ -16,8 +16,6 @@ return new class extends Migration
         Proyek::query()
             ->with(['lokasiHutan', 'jenisPohon'])
             ->each(function (Proyek $proyek): void {
-                // Pertahankan prefix yang sudah dipakai data lama (mis. CKL-KLD),
-                // supaya kode yang sudah dilihat pengguna tidak berubah nama.
                 $prefix = $this->detectExistingPrefix($proyek->id)
                     ?? Pohon::prefixForProject($proyek);
 
@@ -92,6 +90,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        // Penggantian nama kode lama tidak dikembalikan otomatis.
     }
 };

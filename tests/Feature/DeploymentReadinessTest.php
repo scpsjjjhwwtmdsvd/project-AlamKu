@@ -22,7 +22,6 @@ class DeploymentReadinessTest extends TestCase
 
     public function test_login_is_rate_limited(): void
     {
-        // Batasnya 5 percobaan per menit; percobaan keenam harus ditolak.
         for ($i = 0; $i < 5; $i++) {
             $this->post(route('login.attempt'), [
                 'email' => 'salah@example.com',
@@ -38,9 +37,6 @@ class DeploymentReadinessTest extends TestCase
 
     public function test_registration_is_rate_limited(): void
     {
-        // Registrasi yang berhasil membuat pengguna login, sehingga percobaan
-        // berikutnya akan diarahkan ke dasbor sebelum mencapai limiter.
-        // Karena itu limiter diuji langsung pada kunci yang dipakai rute.
         $key = 'daftar-rate-limit-test';
 
         for ($i = 0; $i < 3; $i++) {
@@ -75,13 +71,11 @@ class DeploymentReadinessTest extends TestCase
 
     public function test_demo_credentials_are_hidden_in_production(): void
     {
-        // Environment pengujian menampilkan kotak demo.
         $this->app['env'] = 'testing';
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('Akun demo');
 
-        // Di produksi kotak demo tidak boleh muncul.
         $this->app['env'] = 'production';
         $this->get(route('login'))
             ->assertOk()
@@ -110,7 +104,6 @@ class DeploymentReadinessTest extends TestCase
         $this->assertStringContainsString('APP_LOCALE=id', $content);
         $this->assertStringContainsString('SESSION_SECURE_COOKIE=true', $content);
 
-        // Template tidak boleh memuat kunci atau kata sandi asli.
         $this->assertStringNotContainsString('APP_KEY=base64:', $content);
     }
 

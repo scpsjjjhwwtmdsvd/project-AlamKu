@@ -12,7 +12,6 @@ return new class extends Migration
             $table->string('tipe_program', 20)->default('konservasi')->after('status');
         });
 
-        // Data lama bertipe karhutla mengikuti pola judul kampanye.
         DB::table('proyek')
             ->where('judul', 'like', 'Pulihkan Hutan Terbakar%')
             ->update(['tipe_program' => 'karhutla']);

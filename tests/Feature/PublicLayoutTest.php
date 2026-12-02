@@ -15,7 +15,6 @@ class PublicLayoutTest extends TestCase
     {
         parent::setUp();
 
-        // Test portal di bawah butuh akun demo untuk tiap peran.
         $this->seed(DemoDataSeeder::class);
     }
 
@@ -34,7 +33,6 @@ class PublicLayoutTest extends TestCase
     {
         $script = (string) file_get_contents(public_path('js/navbar.js'));
 
-        // Ambang masuk harus kecil (8-20px) supaya pill muncul hampir langsung.
         $this->assertMatchesRegularExpression('/ENTER\s*=\s*(\d+)/', $script);
         $this->assertMatchesRegularExpression('/EXIT\s*=\s*(\d+)/', $script);
 
@@ -44,8 +42,6 @@ class PublicLayoutTest extends TestCase
         $this->assertGreaterThanOrEqual(8, (int) $enter[1]);
         $this->assertLessThanOrEqual(20, (int) $enter[1]);
 
-        // Histeresis: ambang keluar harus lebih kecil dari ambang masuk agar
-        // navbar tidak berkedip saat berhenti tepat di batas.
         $this->assertLessThan((int) $enter[1], (int) $exit[1]);
     }
 
@@ -77,8 +73,6 @@ class PublicLayoutTest extends TestCase
     {
         $this->get(route('home'))
             ->assertOk()
-            // URL aset diberi versi dari waktu ubah berkas agar browser tidak
-            // memakai salinan lama setelah CSS/JS diperbarui.
             ->assertSee('navbar-float.css?v=', false)
             ->assertSee('navbar.js?v=', false);
     }
@@ -87,26 +81,21 @@ class PublicLayoutTest extends TestCase
     {
         $css = (string) file_get_contents(public_path('css/pages/navbar-float.css'));
 
-        // Lebar diatur lewat max-width dengan nilai px dari JS supaya bisa
-        // dianimasikan (width: fit-content tidak bisa diinterpolasi).
         $this->assertMatchesRegularExpression(
             '/\.site-header-float \.header-inner\s*\{[^}]*width:\s*100%[^}]*max-width:\s*var\(--nav-wide/s',
             $css
         );
 
-        // Setelah digulir menyusut jadi pill.
         $this->assertMatchesRegularExpression(
             '/\.site-header-float\.is-scrolled \.header-inner\s*\{[^}]*max-width:\s*var\(--nav-pill/s',
             $css
         );
 
-        // Portal tetap pill ringkas karena tidak punya hero.
         $this->assertMatchesRegularExpression(
             '/\.site-header-float\.is-portal \.header-inner\s*\{[^}]*max-width:\s*min\(/s',
             $css
         );
 
-        // Transisi max-width harus ada agar perubahan terasa halus.
         $this->assertMatchesRegularExpression(
             '/transition:[^;]*max-width\s+[\d.]+s/s',
             $css
@@ -117,8 +106,6 @@ class PublicLayoutTest extends TestCase
     {
         $script = (string) file_get_contents(public_path('js/navbar.js'));
 
-        // JS wajib mengukur lebar pill dan menuliskannya sebagai CSS variable,
-        // karena nilai px-lah yang bisa dianimasikan.
         $this->assertStringContainsString('--nav-pill', $script);
         $this->assertStringContainsString('--nav-wide', $script);
     }
@@ -129,7 +116,6 @@ class PublicLayoutTest extends TestCase
 
         $response = $this->actingAs($donatur)->get(route('home'))->assertOk();
 
-        // Avatar profil menggantikan tombol dasbor dan "Keluar".
         $response->assertSee('class="user-chip"', false);
         $response->assertSee('aria-label="Menu akun', false);
         $response->assertSee('js/user-menu.js');
@@ -142,8 +128,6 @@ class PublicLayoutTest extends TestCase
 
     public function test_navbar_has_no_tentang_link(): void
     {
-        // "Tentang" dihapus dari navbar karena tidak berguna; bagiannya tetap
-        // bisa diakses lewat tautan di footer.
         foreach ([route('home'), route('program.index'), route('impact')] as $url) {
             $response = $this->get($url)->assertOk();
 
@@ -164,15 +148,11 @@ class PublicLayoutTest extends TestCase
     {
         $css = (string) file_get_contents(public_path('css/pages/navbar-float.css'));
 
-        // Grid 1fr auto 1fr membuat kolom kiri-kanan sama lebar sehingga menu
-        // benar-benar di tengah. Sebelumnya space-between membuat menu bergeser
-        // karena logo lebih sempit dari tombol kanan.
         $this->assertMatchesRegularExpression(
             '/\.site-header-float \.header-inner\s*\{[^}]*display:\s*grid[^}]*grid-template-columns:\s*[^;]*auto[^;]*1fr/s',
             $css
         );
 
-        // Padding kiri dan kanan harus sama supaya titik tengahnya tepat.
         $this->assertStringNotContainsString('padding: 6px 7px 6px 14px', $css);
         $this->assertStringNotContainsString('padding: 6px 7px 6px 12px', $css);
 
@@ -186,9 +166,6 @@ class PublicLayoutTest extends TestCase
     {
         $css = (string) file_get_contents(public_path('css/pages/navbar-float.css'));
 
-        // Di layar sempit navbar wajib satu baris: kolom samping memakai
-        // max-content (bukan auto yang bisa menyusut jadi 0) dan menu tidak
-        // boleh melipat ke baris kedua.
         $this->assertMatchesRegularExpression(
             '/@media \(max-width: 980px\)[\s\S]*?grid-template-columns:\s*max-content\s+minmax\(0,\s*1fr\)\s+max-content/s',
             $css
@@ -259,8 +236,6 @@ class PublicLayoutTest extends TestCase
     {
         $css = (string) file_get_contents(public_path('css/pages/navbar-float.css'));
 
-        // Aturan teks putih hanya untuk navbar yang menyatu dengan hero.
-        // Kalau ikut aktif di portal, nama "AlamKu" jadi putih di atas pill krem.
         preg_match_all('/\.site-header-float:not\(\.is-scrolled\)[^{]*\{/', $css, $matches);
 
         $this->assertNotEmpty($matches[0]);

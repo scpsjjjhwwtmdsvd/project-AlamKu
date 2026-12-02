@@ -55,8 +55,6 @@ class PohonController extends CrudController
             }
         }
 
-        // Pohon yang dikembalikan ke "belum ditanam" tidak boleh menyimpan
-        // sisa data tanam. Aturan ini sama dengan yang dipakai mitra.
         if (($validated['status_kesehatan'] ?? null) === 'belum_ditanam') {
             $validated['tanggal_tanam'] = null;
             $validated['latitude'] = null;
@@ -75,8 +73,6 @@ class PohonController extends CrudController
     {
         $item->timestamps = false;
 
-        // Jenis pohon selalu mengikuti proyek, supaya tidak ada data
-        // pohon yang spesiesnya berbeda dari proyeknya.
         if ($item->proyek_id) {
             $item->jenis_pohon_id = Proyek::query()
                 ->whereKey($item->proyek_id)

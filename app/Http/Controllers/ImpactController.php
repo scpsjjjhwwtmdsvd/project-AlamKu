@@ -41,7 +41,6 @@ class ImpactController extends Controller
         $reports = LaporanLapangan::query()
             ->with(['proyek', 'pohon', 'fotoGeotag'])
             ->where('status', 'terverifikasi')
-            // Laporan milik proyek draf/nonaktif tidak boleh bocor ke publik.
             ->whereHas('proyek', fn ($query) => $query->whereIn('status', $statuses))
             ->orderByDesc('tanggal_laporan')
             ->get();
@@ -91,8 +90,6 @@ class ImpactController extends Controller
 
         $total = array_sum(array_column($merged, 'amount'));
 
-        // Urutkan pos terbesar lebih dulu agar panel alokasi mudah dibaca,
-        // bukan mengikuti urutan penggabungan tipe program.
         $allocation = array_values($merged);
         usort($allocation, static fn (array $a, array $b): int => $b['amount'] <=> $a['amount']);
 
@@ -100,7 +97,6 @@ class ImpactController extends Controller
             $allocation[$index]['percent'] = $total > 0 ? (int) round($item['amount'] / $total * 100) : 0;
         }
 
-        // Selisih pembulatan dimasukkan ke pos terbesar agar total tetap 100%.
         if ($total > 0 && $allocation !== []) {
             $largest = 0;
 

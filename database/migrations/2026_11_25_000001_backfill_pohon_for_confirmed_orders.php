@@ -22,6 +22,5 @@ return new class extends Migration
 
     public function down(): void
     {
-        // Data pohon hasil isian tidak dihapus otomatis.
     }
 };

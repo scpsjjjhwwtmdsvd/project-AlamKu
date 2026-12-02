@@ -26,7 +26,6 @@ class DonaturSummaryTest extends TestCase
         $project = Proyek::query()->where('judul', 'Restorasi Hutan Cikole')->firstOrFail();
         $project->forceFill(['status' => 'selesai'])->save();
 
-        // Halaman Dampak menautkan proyek selesai, jadi halamannya wajib ada.
         $this->get(route('program.show', $project))
             ->assertOk()
             ->assertSee('Program sudah selesai.')
